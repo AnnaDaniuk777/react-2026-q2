@@ -20,10 +20,10 @@ class Results extends Component<ResultsProps> {
       if (items.length === 0) return this.renderEmpty();
       return <CardList pokemons={items} />;
     };
-    
+
     return <div className={styles.resultsContainer}>{renderState()}</div>;
   }
-  
+
   renderError = () => (
     <div className={styles.errorContainer}>
       <div className={styles.errorIcon}>⚠️</div>
@@ -32,7 +32,7 @@ class Results extends Component<ResultsProps> {
       <p>Please try again.</p>
     </div>
   );
-  
+
   renderEmpty = () => (
     <div className={styles.emptyContainer}>
       <div className={styles.emptyIcon}>🔍</div>

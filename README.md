@@ -35,3 +35,21 @@ npm install
 # Start development server
 npm run dev
 ```
+
+## 🧪 Testing
+
+```bash
+# Run all tests in watch mode
+npm test
+
+# Run tests once (without watch)
+npm run test:run
+
+# Run tests with coverage report
+npm run test:coverage
+
+# Run a specific test file
+npm test -- src/components/search/Search.test.tsx
+
+# Run tests with UI
+npm run test:ui

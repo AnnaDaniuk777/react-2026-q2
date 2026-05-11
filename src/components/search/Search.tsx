@@ -29,16 +29,16 @@ class Search extends Component<SearchProps, SearchState> {
       this.props.onSearch('');
       return;
     }
-    
+
     const trimmedTerm = this.state.inputValue.trim();
     const currentTerm = this.props.currentSearchTerm.trim();
-    
+
     if (trimmedTerm === currentTerm) return;
-    
+
     localStorage.setItem('searchTerm', trimmedTerm);
     this.setState({ isSearching: true });
     this.props.onSearch(trimmedTerm);
-    
+
     setTimeout(() => {
       this.setState({ isSearching: false });
     }, 100);
@@ -46,7 +46,7 @@ class Search extends Component<SearchProps, SearchState> {
 
   render() {
     const { inputValue, isSearching } = this.state;
-    
+
     return (
       <div className={styles.searchContainer}>
         <div className={styles.searchWrapper}>
@@ -54,7 +54,9 @@ class Search extends Component<SearchProps, SearchState> {
             type="text"
             value={inputValue}
             onChange={(e) => this.setState({ inputValue: e.target.value })}
-            onKeyDown={(e) => e.key === 'Enter' && this.handleSearchAction('search')}
+            onKeyDown={(e) =>
+              e.key === 'Enter' && this.handleSearchAction('search')
+            }
             placeholder="Search Pokemon..."
             className={styles.searchInput}
             disabled={isSearching}

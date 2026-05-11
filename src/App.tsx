@@ -34,20 +34,20 @@ class App extends Component<object, AppState> {
 
   loadData = async (searchTerm: string) => {
     this.setState({ isLoading: true, error: null });
-    
+
     try {
       const pokemons = await ApiService.searchPokemons(searchTerm);
-      this.setState({ 
-        pokemons, 
+      this.setState({
+        pokemons,
         isLoading: false,
         searchTerm: searchTerm,
         error: null,
       });
     } catch (error) {
-      this.setState({ 
+      this.setState({
         error: error instanceof Error ? error.message : 'Failed to load',
         isLoading: false,
-        pokemons: []
+        pokemons: [],
       });
     }
   };

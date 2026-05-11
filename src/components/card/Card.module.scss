@@ -1,38 +1,38 @@
 .card {
-    background: #f7fafc;
-    border-radius: 8px;
-    padding: 16px;
-    border: 1px solid #e2e8f0;
-    transition:
-        transform 0.2s,
-        box-shadow 0.2s;
-    text-align: center;
+  background: #f7fafc;
+  border-radius: 8px;
+  padding: 16px;
+  border: 1px solid #e2e8f0;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+  text-align: center;
 
-    &:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        cursor: pointer;
-    }
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+  }
 }
 
 .image {
-    width: 96px;
-    height: 96px;
-    object-fit: contain;
-    margin: 0 auto 12px;
-    display: block;
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  margin: 0 auto 12px;
+  display: block;
 }
 
 .name {
-    color: #2d3748;
-    font-size: 18px;
-    font-weight: 600;
-    margin-bottom: 8px;
-    text-transform: capitalize;
+  color: #2d3748;
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  text-transform: capitalize;
 }
 
 .description {
-    color: #718096;
-    font-size: 14px;
-    line-height: 1.5;
+  color: #718096;
+  font-size: 14px;
+  line-height: 1.5;
 }

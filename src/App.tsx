@@ -65,7 +65,7 @@ class App extends Component<object, AppState> {
       <div className={styles.app}>
         <header className={styles.header}>
           <h1 className={styles.title}>⚡ PokeApp</h1>
-          <p className={styles.subtitle}>Search and explore Pokémon</p>
+          <p className={styles.subtitle}>Search and explore Pokemon</p>
         </header>
 
         <main className={styles.main}>

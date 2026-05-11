@@ -1,122 +1,92 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { Component } from 'react';
+import Search from './components/search/Search';
+import Results from './components/results/Results';
+import { ApiService } from './services/api';
+import type { Pokemon } from './types';
+import styles from './App.module.scss';
+interface AppState {
+  pokemons: Pokemon[];
+  isLoading: boolean;
+  error: string | null;
+  searchTerm: string;
+  shouldThrowError: boolean;
+}
+class App extends Component<object, AppState> {
+  state: AppState = {
+    pokemons: [],
+    isLoading: false,
+    error: null,
+    searchTerm: '',
+    shouldThrowError: false,
+  };
 
-function App() {
-  const [count, setCount] = useState(0)
+  async componentDidMount() {
+    const savedTerm = localStorage.getItem('searchTerm') || '';
+    await this.loadData(savedTerm);
+  }
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+  componentDidUpdate() {
+    if (this.state.shouldThrowError) {
+      this.setState({ shouldThrowError: false });
+      throw new Error('🧪 Test error! Caught by Error Boundary.');
+    }
+  }
 
-      <div className="ticks"></div>
+  loadData = async (searchTerm: string) => {
+    this.setState({ isLoading: true, error: null });
+    
+    try {
+      const pokemons = await ApiService.searchPokemons(searchTerm);
+      this.setState({ 
+        pokemons, 
+        isLoading: false,
+        searchTerm: searchTerm,
+        error: null,
+      });
+    } catch (error) {
+      this.setState({ 
+        error: error instanceof Error ? error.message : 'Failed to load',
+        isLoading: false,
+        pokemons: []
+      });
+    }
+  };
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank" rel="noreferrer">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank" rel="noreferrer">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank" rel="noreferrer">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank" rel="noreferrer">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank" rel="noreferrer">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank" rel="noreferrer">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+  handleAction = (type: 'search' | 'error', term?: string) => {
+    if (type === 'search' && term !== undefined) {
+      this.loadData(term);
+    } else if (type === 'error') {
+      this.setState({ shouldThrowError: true });
+    }
+  };
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+  render() {
+    return (
+      <div className={styles.app}>
+        <header className={styles.header}>
+          <h1 className={styles.title}>⚡ PokeApp</h1>
+          <p className={styles.subtitle}>Search and explore Pokémon</p>
+        </header>
+
+        <main className={styles.main}>
+          <Search
+            onSearch={(term) => this.handleAction('search', term)}
+            onTestError={() => this.handleAction('error')}
+            currentSearchTerm={this.state.searchTerm}
+          />
+          <Results
+            items={this.state.pokemons}
+            isLoading={this.state.isLoading}
+            error={this.state.error}
+          />
+        </main>
+
+        <footer className={styles.footer}>
+          <p>Powered by PokeAPI</p>
+        </footer>
+      </div>
+    );
+  }
 }
 
-export default App
+export default App;

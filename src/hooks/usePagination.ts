@@ -1,0 +1,46 @@
+import { useCallback, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
+
+export function usePagination(totalItems: number, itemsPerPage: number = 20) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const totalPages = Math.max(1, Math.ceil(totalItems / itemsPerPage));
+  
+  const currentPage = useMemo(() => {
+    const pageParam = searchParams.get('page');
+    const page = pageParam ? parseInt(pageParam, 10) : 1;
+
+    return Math.min(page, totalPages);
+  }, [searchParams, totalPages]);
+
+  const goToPage = useCallback((page: number) => {
+    const newPage = Math.max(1, Math.min(page, totalPages));
+    
+    setSearchParams(prev => {
+      prev.set('page', newPage.toString());
+
+      return prev;
+    });
+  }, [totalPages, setSearchParams]);
+
+  const resetPage = useCallback(() => {
+    setSearchParams(prev => {
+      prev.set('page', '1');
+
+      return prev;
+    });
+  }, [setSearchParams]);
+
+  const getCurrentItems = useCallback(<T,>(items: T[]): T[] => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    
+    return items.slice(startIndex, startIndex + itemsPerPage);
+  }, [currentPage, itemsPerPage]);
+
+  return {
+    currentPage,
+    totalPages,
+    goToPage,
+    resetPage,
+    getCurrentItems
+  };
+}

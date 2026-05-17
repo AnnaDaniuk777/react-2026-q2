@@ -1,4 +1,3 @@
-import { Component } from 'react';
 import CardList from '../card-list/CardList';
 import LoadingSpinner from '../loading-spinner/LoadingSpinner';
 import type { Pokemon } from '../../types';
@@ -8,36 +7,46 @@ interface ResultsProps {
   items: Pokemon[];
   isLoading: boolean;
   error: string | null;
+  onPokemonClick?: (pokemon: Pokemon) => void;
 }
 
-class Results extends Component<ResultsProps> {
-  render() {
-    const { items, isLoading, error } = this.props;
-
-    const renderState = () => {
-      if (isLoading) return <LoadingSpinner />;
-      if (error) return this.renderError();
-      if (items.length === 0) return this.renderEmpty();
-      return <CardList pokemons={items} />;
-    };
-
-    return <div className={styles.resultsContainer}>{renderState()}</div>;
+function Results({ items, isLoading, error, onPokemonClick }: ResultsProps) {
+  if (isLoading) {
+    return (
+      <div className={styles.resultsContainer}>
+        <LoadingSpinner />
+      </div>
+    );
   }
 
-  renderError = () => (
-    <div className={styles.errorContainer}>
-      <div className={styles.errorIcon}>⚠️</div>
-      <h3>Oops! Something went wrong</h3>
-      <p>{this.props.error}</p>
-      <p>Please try again.</p>
-    </div>
-  );
+  if (error) {
+    return (
+      <div className={styles.resultsContainer}>
+        <div className={styles.errorContainer}>
+          <div className={styles.errorIcon}>⚠️</div>
+          <h3>Oops! Something went wrong</h3>
+          <p>{error}</p>
+          <p>Please try again.</p>
+        </div>
+      </div>
+    );
+  }
 
-  renderEmpty = () => (
-    <div className={styles.emptyContainer}>
-      <div className={styles.emptyIcon}>🔍</div>
-      <h3>No Pokemon found</h3>
-      <p>Try a different search term!</p>
+  if (items.length === 0) {
+    return (
+      <div className={styles.resultsContainer}>
+        <div className={styles.emptyContainer}>
+          <div className={styles.emptyIcon}>🔍</div>
+          <h3>No Pokemon found</h3>
+          <p>Try a different search term!</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.resultsContainer}>
+      <CardList pokemons={items} onPokemonClick={onPokemonClick} />
     </div>
   );
 }

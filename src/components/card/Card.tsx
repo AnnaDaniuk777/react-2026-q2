@@ -1,15 +1,12 @@
-import { Component } from 'react';
 import type { Pokemon } from '../../types/index';
 import styles from './Card.module.scss';
 interface CardProps {
   pokemon: Pokemon;
+  onClick?: () => void;
 }
-class Card extends Component<CardProps> {
-  render() {
-    const { pokemon } = this.props;
-
-    return (
-      <div className={styles.card}>
+function Card ({ pokemon, onClick }: CardProps) {
+  return (
+    <div className={styles.card} onClick={onClick}  role="button" tabIndex={0}>
         {pokemon.imageUrl && (
           <img
             src={pokemon.imageUrl}
@@ -22,6 +19,5 @@ class Card extends Component<CardProps> {
       </div>
     );
   }
-}
 
 export default Card;

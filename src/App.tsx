@@ -19,6 +19,7 @@ import DetailView from './components/detail-view/DetailView';
 import EmptyDetails from './components/empty-details/EmptyDetails';
 import { ApiService } from './services/api';
 import { usePagination } from './hooks/usePagination';
+import { useLocalStorage } from './hooks/useLocalStorage';
 import type { Pokemon } from './types';
 import styles from './App.module.scss';
 
@@ -34,6 +35,7 @@ function MainLayout() {
   const [shouldThrowError, setShouldThrowError] = useState(false);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const [savedTerm] = useLocalStorage('searchTerm', '');
 
   const { currentPage, totalPages, goToPage, resetPage, getCurrentItems } =
     usePagination(pokemons.length);
@@ -49,7 +51,6 @@ function MainLayout() {
       setIsLoading(true);
 
       try {
-        const savedTerm = localStorage.getItem('searchTerm') || '';
         const fetchedPokemons = await ApiService.searchPokemons(savedTerm);
         setPokemons(fetchedPokemons);
         setSearchTerm(savedTerm);
@@ -60,7 +61,7 @@ function MainLayout() {
       }
     };
     loadInitialData();
-  }, []);
+  }, [savedTerm]);
 
   const handleSearch = useCallback(
     async (term: string) => {
@@ -89,7 +90,6 @@ function MainLayout() {
   const handlePokemonClick = useCallback(
     (pokemon: Pokemon) => {
       const page = searchParams.get('page') || '1';
-
       navigate(`/details/${pokemon.name.toLowerCase()}?page=${page}`);
     },
     [navigate, searchParams]
@@ -134,10 +134,6 @@ function MainLayout() {
 function PokemonDetailOutlet() {
   const { onClose } = useOutletContext<OutletContextType>();
   const { pokemonId } = useParams<{ pokemonId: string }>();
-  const [searchParams] = useSearchParams();
-  const page = searchParams.get('page') || '1';
-
-  console.log('PokemonDetailOutlet - pokemonId:', pokemonId, 'page:', page);
 
   if (!pokemonId) {
     return <EmptyDetails />;

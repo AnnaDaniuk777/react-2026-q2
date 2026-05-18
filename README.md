@@ -93,6 +93,9 @@ src/
 │   └── usePagination.ts      # Custom hook for pagination logic
 ├── services/
 │   └── api.ts           # API service for PokeAPI
+├── test/
+│   ├── setup.ts                  # Test configuration and mocks
+│   └── fileMock.ts               # Mock for static files
 ├── types/
 │   └── index.ts         # TypeScript type definitions
 ├── App.tsx

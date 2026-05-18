@@ -5,14 +5,18 @@ interface CardListProps {
   pokemons: Pokemon[];
   onPokemonClick?: (pokemon: Pokemon) => void;
 }
-function CardList ({ pokemons, onPokemonClick }: CardListProps) {
+function CardList({ pokemons, onPokemonClick }: CardListProps) {
   return (
     <div className={styles.cardList}>
-        {pokemons.map((pokemon) => (
-          <Card key={pokemon.name} pokemon={pokemon} onClick={() => onPokemonClick?.(pokemon)} />
-        ))}
-      </div>
-    );
-  }
+      {pokemons.map((pokemon) => (
+        <Card
+          key={pokemon.name}
+          pokemon={pokemon}
+          onClick={() => onPokemonClick?.(pokemon)}
+        />
+      ))}
+    </div>
+  );
+}
 
 export default CardList;

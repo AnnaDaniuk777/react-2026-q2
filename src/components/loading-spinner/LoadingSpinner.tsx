@@ -5,8 +5,8 @@ function LoadingSpinner() {
     <div className={styles.spinnerContainer}>
       <div className={styles.spinner}></div>
       <p className={styles.loadingText}>Loading Pokemon...</p>
-      </div>
-    );
-  }
+    </div>
+  );
+}
 
 export default LoadingSpinner;

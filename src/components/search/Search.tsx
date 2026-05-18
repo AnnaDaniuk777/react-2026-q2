@@ -1,5 +1,7 @@
 import { useState, useCallback } from 'react';
+import { useLocalStorage } from '../../hooks/useLocalStorage';
 import styles from './Search.module.scss';
+
 interface SearchProps {
   onSearch: (term: string) => void;
   onTestError: () => void;
@@ -13,18 +15,15 @@ function Search({
   currentSearchTerm,
   onPageReset,
 }: SearchProps) {
-  const [inputValue, setInputValue] = useState(() => {
-    return localStorage.getItem('searchTerm') || '';
-  });
-
+  const [savedTerm, setSavedTerm] = useLocalStorage<string>('searchTerm', '');
+  const [inputValue, setInputValue] = useState(savedTerm);
   const [isSearching, setIsSearching] = useState(false);
-
   const handleSearch = useCallback(() => {
     const trimmedTerm = inputValue.trim();
 
     if (trimmedTerm === currentSearchTerm.trim()) return;
 
-    localStorage.setItem('searchTerm', trimmedTerm);
+    setSavedTerm(trimmedTerm);
     setIsSearching(true);
     onPageReset?.();
     onSearch(trimmedTerm);
@@ -32,14 +31,14 @@ function Search({
     setTimeout(() => {
       setIsSearching(false);
     }, 100);
-  }, [inputValue, currentSearchTerm, onSearch, onPageReset]);
+  }, [inputValue, currentSearchTerm, onSearch, onPageReset, setSavedTerm]);
 
   const handleClear = useCallback(() => {
     setInputValue('');
-    localStorage.setItem('searchTerm', '');
+    setSavedTerm('');
     onPageReset?.();
     onSearch('');
-  }, [onSearch, onPageReset]);
+  }, [onSearch, onPageReset, setSavedTerm]);
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {

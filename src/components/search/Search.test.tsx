@@ -6,6 +6,7 @@ import Search from './Search';
 describe('Search Component', () => {
   const mockOnSearch = vi.fn();
   const mockOnTestError = vi.fn();
+  const mockOnPageReset = vi.fn();
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -31,7 +32,7 @@ describe('Search Component', () => {
     });
 
     it('displays previously saved search term from localStorage on mount', () => {
-      localStorage.setItem('searchTerm', 'pikachu');
+      localStorage.setItem('searchTerm', JSON.stringify('pikachu'));
 
       render(
         <Search
@@ -102,7 +103,9 @@ describe('Search Component', () => {
       const searchButton = screen.getByRole('button', { name: /search/i });
       await userEvent.click(searchButton);
 
-      expect(localStorage.getItem('searchTerm')).toBe('pikachu');
+      expect(localStorage.getItem('searchTerm')).toBe(
+        JSON.stringify('pikachu')
+      );
       expect(mockOnSearch).toHaveBeenCalledWith('pikachu');
     });
 
@@ -121,7 +124,9 @@ describe('Search Component', () => {
       const searchButton = screen.getByRole('button', { name: /search/i });
       await userEvent.click(searchButton);
 
-      expect(localStorage.getItem('searchTerm')).toBe('pikachu');
+      expect(localStorage.getItem('searchTerm')).toBe(
+        JSON.stringify('pikachu')
+      );
       expect(mockOnSearch).toHaveBeenCalledWith('pikachu');
     });
 
@@ -164,6 +169,7 @@ describe('Search Component', () => {
           onSearch={mockOnSearch}
           onTestError={mockOnTestError}
           currentSearchTerm=""
+          onPageReset={mockOnPageReset}
         />
       );
 
@@ -174,9 +180,9 @@ describe('Search Component', () => {
       await userEvent.click(clearButton);
 
       expect(input).toHaveValue('');
-      const storedValue = localStorage.getItem('searchTerm');
-      expect(storedValue).toBe('');
+      expect(localStorage.getItem('searchTerm')).toBe(JSON.stringify(''));
       expect(mockOnSearch).toHaveBeenCalledWith('');
+      expect(mockOnPageReset).toHaveBeenCalled();
     });
 
     it('calls onTestError when test error button is clicked', async () => {
@@ -197,7 +203,7 @@ describe('Search Component', () => {
 
   describe('LocalStorage Integration', () => {
     it('retrieves saved search term on component mount', () => {
-      localStorage.setItem('searchTerm', 'charizard');
+      localStorage.setItem('searchTerm', JSON.stringify('charizard'));
 
       render(
         <Search
@@ -212,7 +218,7 @@ describe('Search Component', () => {
     });
 
     it('overwrites existing localStorage value when new search is performed', async () => {
-      localStorage.setItem('searchTerm', 'old-value');
+      localStorage.setItem('searchTerm', JSON.stringify('old-value'));
 
       render(
         <Search
@@ -229,7 +235,9 @@ describe('Search Component', () => {
       const searchButton = screen.getByRole('button', { name: /search/i });
       await userEvent.click(searchButton);
 
-      expect(localStorage.getItem('searchTerm')).toBe('new-value');
+      expect(localStorage.getItem('searchTerm')).toBe(
+        JSON.stringify('new-value')
+      );
     });
   });
 });

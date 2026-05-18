@@ -1,88 +1,84 @@
-import { Component } from 'react';
+import { useState, useCallback } from 'react';
+import { useLocalStorage } from '../../hooks/useLocalStorage';
 import styles from './Search.module.scss';
 
 interface SearchProps {
   onSearch: (term: string) => void;
   onTestError: () => void;
   currentSearchTerm: string;
+  onPageReset?: () => void;
 }
 
-interface SearchState {
-  inputValue: string;
-  isSearching: boolean;
-}
+function Search({
+  onSearch,
+  onTestError,
+  currentSearchTerm,
+  onPageReset,
+}: SearchProps) {
+  const [savedTerm, setSavedTerm] = useLocalStorage<string>('searchTerm', '');
+  const [inputValue, setInputValue] = useState(savedTerm);
+  const [isSearching, setIsSearching] = useState(false);
+  const handleSearch = useCallback(() => {
+    const trimmedTerm = inputValue.trim();
 
-class Search extends Component<SearchProps, SearchState> {
-  constructor(props: SearchProps) {
-    super(props);
-    const savedTerm = localStorage.getItem('searchTerm') || '';
-    this.state = {
-      inputValue: savedTerm,
-      isSearching: false,
-    };
-  }
+    if (trimmedTerm === currentSearchTerm.trim()) return;
 
-  handleSearchAction = (action: 'search' | 'clear') => {
-    if (action === 'clear') {
-      this.setState({ inputValue: '', isSearching: false });
-      localStorage.setItem('searchTerm', '');
-      this.props.onSearch('');
-      return;
-    }
-
-    const trimmedTerm = this.state.inputValue.trim();
-    const currentTerm = this.props.currentSearchTerm.trim();
-
-    if (trimmedTerm === currentTerm) return;
-
-    localStorage.setItem('searchTerm', trimmedTerm);
-    this.setState({ isSearching: true });
-    this.props.onSearch(trimmedTerm);
+    setSavedTerm(trimmedTerm);
+    setIsSearching(true);
+    onPageReset?.();
+    onSearch(trimmedTerm);
 
     setTimeout(() => {
-      this.setState({ isSearching: false });
+      setIsSearching(false);
     }, 100);
-  };
+  }, [inputValue, currentSearchTerm, onSearch, onPageReset, setSavedTerm]);
 
-  render() {
-    const { inputValue, isSearching } = this.state;
+  const handleClear = useCallback(() => {
+    setInputValue('');
+    setSavedTerm('');
+    onPageReset?.();
+    onSearch('');
+  }, [onSearch, onPageReset, setSavedTerm]);
 
-    return (
-      <div className={styles.searchContainer}>
-        <div className={styles.searchWrapper}>
-          <input
-            type="text"
-            value={inputValue}
-            onChange={(e) => this.setState({ inputValue: e.target.value })}
-            onKeyDown={(e) =>
-              e.key === 'Enter' && this.handleSearchAction('search')
-            }
-            placeholder="Search Pokemon..."
-            className={styles.searchInput}
-            disabled={isSearching}
-          />
-          {inputValue && (
-            <button
-              onClick={() => this.handleSearchAction('clear')}
-              className={styles.clearButton}
-            >
-              ✖
-            </button>
-          )}
-          <button
-            onClick={() => this.handleSearchAction('search')}
-            className={styles.searchButton}
-            disabled={isSearching}
-          >
-            {isSearching ? '⏳' : '🔍'} Search
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      if (e.key === 'Enter') {
+        handleSearch();
+      }
+    },
+    [handleSearch]
+  );
+
+  return (
+    <div className={styles.searchContainer}>
+      <div className={styles.searchWrapper}>
+        <input
+          type="text"
+          value={inputValue}
+          onChange={(e) => setInputValue(e.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder="Search Pokemon..."
+          className={styles.searchInput}
+          disabled={isSearching}
+        />
+        {inputValue && (
+          <button onClick={handleClear} className={styles.clearButton}>
+            ✖
           </button>
-        </div>
-        <button onClick={this.props.onTestError} className={styles.testButton}>
-          🧪 Test Error
+        )}
+        <button
+          onClick={handleSearch}
+          className={styles.searchButton}
+          disabled={isSearching}
+        >
+          {isSearching ? '⏳' : '🔍'} Search
         </button>
       </div>
-    );
-  }
+      <button onClick={onTestError} className={styles.testButton}>
+        🧪 Test Error
+      </button>
+    </div>
+  );
 }
 
 export default Search;

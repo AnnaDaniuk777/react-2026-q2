@@ -7,23 +7,28 @@ interface SearchProps {
   onPageReset?: () => void;
 }
 
-function Search({ onSearch, onTestError, currentSearchTerm, onPageReset }: SearchProps) {
+function Search({
+  onSearch,
+  onTestError,
+  currentSearchTerm,
+  onPageReset,
+}: SearchProps) {
   const [inputValue, setInputValue] = useState(() => {
     return localStorage.getItem('searchTerm') || '';
   });
-  
+
   const [isSearching, setIsSearching] = useState(false);
 
   const handleSearch = useCallback(() => {
     const trimmedTerm = inputValue.trim();
-    
+
     if (trimmedTerm === currentSearchTerm.trim()) return;
-    
+
     localStorage.setItem('searchTerm', trimmedTerm);
     setIsSearching(true);
     onPageReset?.();
     onSearch(trimmedTerm);
-    
+
     setTimeout(() => {
       setIsSearching(false);
     }, 100);
@@ -36,11 +41,14 @@ function Search({ onSearch, onTestError, currentSearchTerm, onPageReset }: Searc
     onSearch('');
   }, [onSearch, onPageReset]);
 
-  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
-      handleSearch();
-    }
-  }, [handleSearch]);
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      if (e.key === 'Enter') {
+        handleSearch();
+      }
+    },
+    [handleSearch]
+  );
 
   return (
     <div className={styles.searchContainer}>
@@ -55,10 +63,7 @@ function Search({ onSearch, onTestError, currentSearchTerm, onPageReset }: Searc
           disabled={isSearching}
         />
         {inputValue && (
-          <button
-            onClick={handleClear}
-            className={styles.clearButton}
-          >
+          <button onClick={handleClear} className={styles.clearButton}>
             ✖
           </button>
         )}

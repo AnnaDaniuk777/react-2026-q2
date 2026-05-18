@@ -69,31 +69,33 @@ npm run test:ui
 
 ## 🏗️ Project Structure
 
+```text
 src/
 ├── components/
-│ ├── about/ # About page
-│ ├── card/ # Pokemon card component
-│ ├── card-list/ # Grid of Pokemon cards
-│ ├── detail-view/ # Pokemon details panel
-│ ├── empty-details/ # Empty state for details panel
-│ ├── error-boundary/ # Error boundary component
-│ ├── footer/ # Footer component
-│ ├── header/ # Header with navigation
-│ ├── left-panel/ # Left panel with search results
-│ ├── loading-spinner/ # Loading indicator
-│ ├── navigation/ # Navigation links
-│ ├── not-found/ # 404 page
-│ ├── pagination/ # Pagination controls
-│ ├── results/ # Search results container
-│ ├── right-panel/ # Right panel with details
-│ └── search/ # Search input component
+│   ├── about/           # About page
+│   ├── card/            # Pokemon card component
+│   ├── card-list/       # Grid of Pokemon cards
+│   ├── detail-view/     # Pokemon details panel
+│   ├── empty-details/   # Empty state for details panel
+│   ├── error-boundary/  # Error boundary component
+│   ├── footer/          # Footer component
+│   ├── header/          # Header with navigation
+│   ├── left-panel/      # Left panel with search results
+│   ├── loading-spinner/ # Loading indicator
+│   ├── navigation/      # Navigation links
+│   ├── not-found/       # 404 page
+│   ├── pagination/      # Pagination controls
+│   ├── results/         # Search results container
+│   ├── right-panel/     # Right panel with details
+│   └── search/          # Search input component
 ├── hooks/
-│ ├── useLocalStorage.ts # Custom hook for localStorage
-│ └── usePagination.ts # Custom hook for pagination logic
+│   ├── useLocalStorage.ts    # Custom hook for localStorage
+│   └── usePagination.ts      # Custom hook for pagination logic
 ├── services/
-│ └── api.ts # API service for PokeAPI
+│   └── api.ts           # API service for PokeAPI
 ├── types/
-│ └── index.ts # TypeScript type definitions
+│   └── index.ts         # TypeScript type definitions
 ├── App.tsx
 ├── App.module.scss
 └── main.tsx
+```

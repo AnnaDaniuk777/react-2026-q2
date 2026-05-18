@@ -2,6 +2,26 @@
   max-width: 800px;
   margin: 0 auto;
   padding: 2rem;
+  position: relative;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #667eea;
+  text-decoration: none;
+  font-weight: 500;
+  margin-bottom: 1.5rem;
+  transition: all 0.3s ease;
+  padding: 0.5rem 1rem;
+  border-radius: 2rem;
+  background: rgba(102, 126, 234, 0.1);
+}
+
+.backLink:hover {
+  background: rgba(102, 126, 234, 0.2);
+  transform: translateX(-4px);
 }
 
 .about h2 {
@@ -88,5 +108,10 @@
   
   .content {
     padding: 1rem;
+  }
+  
+  .backLink {
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
   }
 }

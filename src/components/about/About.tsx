@@ -1,9 +1,15 @@
+import { Link } from 'react-router-dom';
 import styles from './About.module.scss';
 
 function About() {
   return (
     <div className={styles.about}>
+      <Link to="/" className={styles.backLink}>
+        Back to Home
+      </Link>
+      
       <h2>About PokeApp</h2>
+      
       <div className={styles.content}>
         <p>This application allows you to search and explore Pokemon from the PokeAPI.</p>
         

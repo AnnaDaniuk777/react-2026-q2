@@ -1,14 +1,15 @@
 .resultsContainer {
-  background: #ffffff;
+  background: var(--bg-secondary, #ffffff);
   border-radius: 12px;
   padding: 20px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition: background-color 0.3s ease;
 }
 
 .errorContainer {
   text-align: center;
   padding: 60px 20px;
-  background: #fff5f5;
+  background: var(--error-bg, #fff5f5);
   border-radius: 12px;
 }
 
@@ -18,27 +19,27 @@
 }
 
 .errorTitle {
-  color: #c53030;
+  color: var(--error-color, #c53030);
   font-size: 20px;
   font-weight: 600;
   margin-bottom: 8px;
 }
 
 .errorMessage {
-  color: #742a2a;
+  color: var(--error-text, #742a2a);
   font-size: 16px;
   margin-bottom: 8px;
 }
 
 .errorHint {
-  color: #a0aec0;
+  color: var(--text-secondary, #a0aec0);
   font-size: 14px;
 }
 
 .emptyContainer {
   text-align: center;
   padding: 60px 20px;
-  background: #f7fafc;
+  background: var(--bg-secondary, #f7fafc);
   border-radius: 12px;
 }
 
@@ -48,13 +49,13 @@
 }
 
 .emptyTitle {
-  color: #2d3748;
+  color: var(--text-primary, #2d3748);
   font-size: 20px;
   font-weight: 600;
   margin-bottom: 8px;
 }
 
 .emptyMessage {
-  color: #718096;
+  color: var(--text-secondary, #718096);
   font-size: 16px;
 }

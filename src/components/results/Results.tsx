@@ -24,9 +24,9 @@ function Results({ items, isLoading, error, onPokemonClick }: ResultsProps) {
       <div className={styles.resultsContainer}>
         <div className={styles.errorContainer}>
           <div className={styles.errorIcon}>⚠️</div>
-          <h3>Oops! Something went wrong</h3>
-          <p>{error}</p>
-          <p>Please try again.</p>
+          <h3 className={styles.errorTitle}>Oops! Something went wrong</h3>
+          <p className={styles.errorMessage}>{error}</p>
+          <p className={styles.errorHint}>Please try again.</p>
         </div>
       </div>
     );
@@ -37,8 +37,8 @@ function Results({ items, isLoading, error, onPokemonClick }: ResultsProps) {
       <div className={styles.resultsContainer}>
         <div className={styles.emptyContainer}>
           <div className={styles.emptyIcon}>🔍</div>
-          <h3>No Pokemon found</h3>
-          <p>Try a different search term!</p>
+          <h3 className={styles.emptyTitle}>No Pokemon found</h3>
+          <p className={styles.emptyMessage}>Try a different search term!</p>
         </div>
       </div>
     );

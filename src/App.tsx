@@ -9,6 +9,11 @@ import {
   useOutletContext,
   useParams,
 } from 'react-router-dom';
+import { Provider } from 'react-redux';
+import { store } from './store';
+import { useAppDispatch, useAppSelector } from './store/hooks';
+import { searchPokemons } from './store/pokemonSlice';
+import { ThemeProvider } from './components/theme-provider/ThemeProvider';
 import Header from './components/header/Header';
 import Footer from './components/footer/Footer';
 import LeftPanel from './components/left-panel/LeftPanel';
@@ -17,7 +22,7 @@ import About from './components/about/About';
 import NotFound from './components/not-found/NotFound';
 import DetailView from './components/detail-view/DetailView';
 import EmptyDetails from './components/empty-details/EmptyDetails';
-import { ApiService } from './services/api';
+import Flyout from './components/flyout/Flyout';
 import { usePagination } from './hooks/usePagination';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import type { Pokemon } from './types';
@@ -28,14 +33,15 @@ interface OutletContextType {
 }
 
 function MainLayout() {
-  const [pokemons, setPokemons] = useState<Pokemon[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [shouldThrowError, setShouldThrowError] = useState(false);
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [savedTerm] = useLocalStorage('searchTerm', '');
+  const [shouldThrowError, setShouldThrowError] = useState(false);
+
+  const { pokemons, isLoading, error, searchTerm } = useAppSelector(
+    (state) => state.pokemon
+  );
 
   const { currentPage, totalPages, goToPage, resetPage, getCurrentItems } =
     usePagination(pokemons.length);
@@ -48,39 +54,17 @@ function MainLayout() {
 
   useEffect(() => {
     const loadInitialData = async () => {
-      setIsLoading(true);
-
-      try {
-        const fetchedPokemons = await ApiService.searchPokemons(savedTerm);
-        setPokemons(fetchedPokemons);
-        setSearchTerm(savedTerm);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to load');
-      } finally {
-        setIsLoading(false);
-      }
+      await dispatch(searchPokemons(savedTerm));
     };
     loadInitialData();
-  }, [savedTerm]);
+  }, [dispatch, savedTerm]);
 
   const handleSearch = useCallback(
     async (term: string) => {
-      setIsLoading(true);
-      setError(null);
-
-      try {
-        const fetchedPokemons = await ApiService.searchPokemons(term);
-        setPokemons(fetchedPokemons);
-        setSearchTerm(term);
-        resetPage();
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to load');
-        setPokemons([]);
-      } finally {
-        setIsLoading(false);
-      }
+      await dispatch(searchPokemons(term));
+      resetPage();
     },
-    [resetPage]
+    [dispatch, resetPage]
   );
 
   const handleTestError = useCallback(() => {
@@ -126,6 +110,7 @@ function MainLayout() {
           />
         </RightPanel>
       </main>
+      <Flyout />
       <Footer />
     </div>
   );
@@ -144,16 +129,23 @@ function PokemonDetailOutlet() {
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<MainLayout />}>
-          <Route index element={<EmptyDetails />} />
-          <Route path="details/:pokemonId" element={<PokemonDetailOutlet />} />
-        </Route>
-        <Route path="/about" element={<About />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </BrowserRouter>
+    <Provider store={store}>
+      <ThemeProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<MainLayout />}>
+              <Route index element={<EmptyDetails />} />
+              <Route
+                path="details/:pokemonId"
+                element={<PokemonDetailOutlet />}
+              />
+            </Route>
+            <Route path="/about" element={<About />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </BrowserRouter>
+      </ThemeProvider>
+    </Provider>
   );
 }
 

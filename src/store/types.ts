@@ -1,4 +1,4 @@
-import type { Pokemon } from '../types/index';
+import type { Pokemon } from '../types';
 
 export interface PokemonState {
   pokemons: Pokemon[];

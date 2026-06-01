@@ -1,74 +1,125 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
-import { ApiService } from '../../services/api';
+import { Provider } from 'react-redux';
 import DetailView from './DetailView';
-import type { Mock } from 'vitest';
+import { createTestStore } from '../../test/renderWithStore';
 
-vi.mock('../../services/api', () => ({
-  ApiService: {
-    searchPokemons: vi.fn(),
-  },
-}));
+const mockFetch = window.fetch as ReturnType<typeof vi.fn>;
+
+const renderWithRouterAndStore = (ui: React.ReactNode) => {
+  const store = createTestStore();
+  return render(
+    <Provider store={store}>
+      <BrowserRouter>{ui}</BrowserRouter>
+    </Provider>
+  );
+};
+
+const okDetail = {
+  ok: true,
+  json: async () => ({
+    name: 'pikachu',
+    sprites: { front_default: 'pika.png' },
+    species: { url: '', name: 'pikachu' },
+  }),
+};
+
+const okSpecies = {
+  ok: true,
+  json: async () => ({
+    flavor_text_entries: [
+      { flavor_text: 'Electric mouse Pokemon', language: { name: 'en' } },
+    ],
+  }),
+};
 
 describe('DetailView Component', () => {
   const mockOnClose = vi.fn();
-  const mockPokemon = {
-    name: 'Pikachu',
-    description: 'Electric mouse Pokemon',
-    imageUrl: 'pikachu.png',
-  };
-
-  const renderWithRouter = (component: React.ReactNode) => {
-    return render(<BrowserRouter>{component}</BrowserRouter>);
-  };
 
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
   it('shows loading state initially', () => {
-    (ApiService.searchPokemons as Mock).mockImplementation(
-      () => new Promise(() => {})
-    );
+    mockFetch.mockImplementation(() => new Promise(() => {}));
 
-    renderWithRouter(<DetailView pokemonId="pikachu" onClose={mockOnClose} />);
+    renderWithRouterAndStore(
+      <DetailView pokemonId="pikachu" onClose={mockOnClose} />
+    );
 
     expect(screen.getByText('Loading details...')).toBeInTheDocument();
   });
 
   it('shows pokemon details when loaded', async () => {
-    (ApiService.searchPokemons as Mock).mockResolvedValue([mockPokemon]);
+    mockFetch.mockImplementation((url: string) => {
+      if (url.includes('species')) return Promise.resolve(okSpecies);
+      return Promise.resolve(okDetail);
+    });
 
-    renderWithRouter(<DetailView pokemonId="pikachu" onClose={mockOnClose} />);
+    renderWithRouterAndStore(
+      <DetailView pokemonId="pikachu" onClose={mockOnClose} />
+    );
 
     await waitFor(() => {
-      expect(screen.getByText('Pikachu')).toBeInTheDocument();
+      expect(screen.getByText('pikachu')).toBeInTheDocument();
       expect(screen.getByText('Electric mouse Pokemon')).toBeInTheDocument();
     });
   });
 
   it('shows error when pokemon not found', async () => {
-    (ApiService.searchPokemons as Mock).mockResolvedValue([]);
+    mockFetch.mockResolvedValue({
+      ok: false,
+      status: 404,
+      json: async () => ({}),
+    });
 
-    renderWithRouter(<DetailView pokemonId="unknown" onClose={mockOnClose} />);
+    renderWithRouterAndStore(
+      <DetailView pokemonId="unknown" onClose={mockOnClose} />
+    );
 
     await waitFor(() => {
-      expect(screen.getByText('Pokemon not found')).toBeInTheDocument();
+      expect(screen.getByText(/Pokemon not found/i)).toBeInTheDocument();
     });
   });
 
   it('calls onClose when close button clicked', async () => {
-    (ApiService.searchPokemons as Mock).mockResolvedValue([mockPokemon]);
-
-    renderWithRouter(<DetailView pokemonId="pikachu" onClose={mockOnClose} />);
-
-    await waitFor(() => {
-      expect(screen.getByText('Pikachu')).toBeInTheDocument();
+    mockFetch.mockImplementation((url: string) => {
+      if (url.includes('species')) return Promise.resolve(okSpecies);
+      return Promise.resolve(okDetail);
     });
 
-    const closeButton = screen.getByText('✖ Close');
-    fireEvent.click(closeButton);
+    renderWithRouterAndStore(
+      <DetailView pokemonId="pikachu" onClose={mockOnClose} />
+    );
 
+    await waitFor(() => {
+      expect(screen.getByText('pikachu')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByText('✖ Close'));
     expect(mockOnClose).toHaveBeenCalled();
+  });
+
+  it('refresh button triggers a refetch', async () => {
+    mockFetch.mockImplementation((url: string) => {
+      if (url.includes('species')) return Promise.resolve(okSpecies);
+      return Promise.resolve(okDetail);
+    });
+
+    renderWithRouterAndStore(
+      <DetailView pokemonId="pikachu" onClose={mockOnClose} />
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('pikachu')).toBeInTheDocument();
+    });
+
+    const callsBefore = mockFetch.mock.calls.length;
+    fireEvent.click(screen.getByText('🔄 Refresh'));
+
+    await waitFor(() => {
+      expect(mockFetch.mock.calls.length).toBeGreaterThan(callsBefore);
+    });
   });
 });

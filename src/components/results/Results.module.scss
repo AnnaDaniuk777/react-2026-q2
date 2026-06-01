@@ -1,61 +1,58 @@
 .resultsContainer {
   background: var(--bg-secondary, #ffffff);
-  border-radius: 12px;
-  padding: 20px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border-radius: 16px;
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+  box-shadow: var(--shadow-md, 0 4px 12px rgba(0, 0, 0, 0.08));
   transition: background-color 0.3s ease;
+  min-height: 200px;
+}
+
+.errorContainer,
+.emptyContainer {
+  text-align: center;
+  padding: clamp(2rem, 6vw, 4rem) 1.25rem;
+  border-radius: 12px;
 }
 
 .errorContainer {
-  text-align: center;
-  padding: 60px 20px;
   background: var(--error-bg, #fff5f5);
-  border-radius: 12px;
 }
 
-.errorIcon {
-  font-size: 48px;
-  margin-bottom: 16px;
+.emptyContainer {
+  background: var(--empty-bg, #f7fafc);
+}
+
+.errorIcon,
+.emptyIcon {
+  font-size: clamp(2rem, 6vw, 3rem);
+  margin-bottom: 1rem;
+  line-height: 1;
+}
+
+.errorTitle,
+.emptyTitle {
+  font-size: clamp(1.1rem, 2.5vw, 1.3rem);
+  font-weight: 600;
+  margin: 0 0 0.5rem;
 }
 
 .errorTitle {
   color: var(--error-color, #c53030);
-  font-size: 20px;
-  font-weight: 600;
-  margin-bottom: 8px;
-}
-
-.errorMessage {
-  color: var(--error-text, #742a2a);
-  font-size: 16px;
-  margin-bottom: 8px;
-}
-
-.errorHint {
-  color: var(--text-secondary, #a0aec0);
-  font-size: 14px;
-}
-
-.emptyContainer {
-  text-align: center;
-  padding: 60px 20px;
-  background: var(--bg-secondary, #f7fafc);
-  border-radius: 12px;
-}
-
-.emptyIcon {
-  font-size: 48px;
-  margin-bottom: 16px;
 }
 
 .emptyTitle {
   color: var(--text-primary, #2d3748);
-  font-size: 20px;
-  font-weight: 600;
-  margin-bottom: 8px;
 }
 
+.errorMessage {
+  color: var(--error-text, #742a2a);
+  font-size: 1rem;
+  margin: 0 0 0.5rem;
+}
+
+.errorHint,
 .emptyMessage {
   color: var(--text-secondary, #718096);
-  font-size: 16px;
+  font-size: 0.9rem;
+  margin: 0;
 }

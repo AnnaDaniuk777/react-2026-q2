@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import {
   BrowserRouter,
   Routes,
@@ -12,7 +12,12 @@ import {
 import { Provider } from 'react-redux';
 import { store } from './store';
 import { useAppDispatch, useAppSelector } from './store/hooks';
-import { searchPokemons } from './store/pokemonSlice';
+import { setSearchTerm } from './store/pokemonSlice';
+import {
+  useSearchPokemonsQuery,
+  pokemonApi,
+  extractErrorMessage,
+} from './store/pokemonApi';
 import { ThemeProvider } from './components/theme-provider/ThemeProvider';
 import Header from './components/header/Header';
 import Footer from './components/footer/Footer';
@@ -25,7 +30,6 @@ import EmptyDetails from './components/empty-details/EmptyDetails';
 import Flyout from './components/flyout/Flyout';
 import { usePagination } from './hooks/usePagination';
 import { useLocalStorage } from './hooks/useLocalStorage';
-import type { Pokemon } from './types';
 import styles from './App.module.scss';
 
 interface OutletContextType {
@@ -39,42 +43,49 @@ function MainLayout() {
   const [savedTerm] = useLocalStorage('searchTerm', '');
   const [shouldThrowError, setShouldThrowError] = useState(false);
 
-  const { pokemons, isLoading, error, searchTerm } = useAppSelector(
-    (state) => state.pokemon
-  );
+  const searchTerm = useAppSelector((state) => state.pokemon.searchTerm);
+
+  useEffect(() => {
+    dispatch(setSearchTerm(savedTerm));
+  }, [dispatch, savedTerm]);
+
+  const {
+    data: names = [],
+    isFetching,
+    error,
+    refetch,
+  } = useSearchPokemonsQuery(searchTerm);
 
   const { currentPage, totalPages, goToPage, resetPage, getCurrentItems } =
-    usePagination(pokemons.length);
-  const paginatedPokemons = getCurrentItems(pokemons);
+    usePagination(names.length);
+  const paginatedNames = getCurrentItems(names);
 
   if (shouldThrowError) {
     setShouldThrowError(false);
     throw new Error('Test error! Caught by Error Boundary.');
   }
 
-  useEffect(() => {
-    const loadInitialData = async () => {
-      await dispatch(searchPokemons(savedTerm));
-    };
-    loadInitialData();
-  }, [dispatch, savedTerm]);
-
   const handleSearch = useCallback(
-    async (term: string) => {
-      await dispatch(searchPokemons(term));
+    (term: string) => {
+      dispatch(setSearchTerm(term));
       resetPage();
     },
     [dispatch, resetPage]
   );
+
+  const handleRefresh = useCallback(() => {
+    dispatch(pokemonApi.util.invalidateTags(['PokemonList', 'PokemonDetail']));
+    refetch();
+  }, [dispatch, refetch]);
 
   const handleTestError = useCallback(() => {
     setShouldThrowError(true);
   }, []);
 
   const handlePokemonClick = useCallback(
-    (pokemon: Pokemon) => {
+    (name: string) => {
       const page = searchParams.get('page') || '1';
-      navigate(`/details/${pokemon.name.toLowerCase()}?page=${page}`);
+      navigate(`/details/${name.toLowerCase()}?page=${page}`);
     },
     [navigate, searchParams]
   );
@@ -84,7 +95,9 @@ function MainLayout() {
     navigate(`/?page=${page}`);
   }, [navigate, searchParams]);
 
-  const showPagination = !isLoading && pokemons.length > 0 && totalPages > 1;
+  const errorMessage = error ? extractErrorMessage(error) : null;
+
+  const showPagination = !isFetching && names.length > 0 && totalPages > 1;
 
   return (
     <div className={styles.app}>
@@ -94,10 +107,11 @@ function MainLayout() {
           searchTerm={searchTerm}
           onSearch={handleSearch}
           onTestError={handleTestError}
+          onRefresh={handleRefresh}
           onPageReset={resetPage}
-          paginatedPokemons={paginatedPokemons}
-          isLoading={isLoading}
-          error={error}
+          paginatedNames={paginatedNames}
+          isLoading={isFetching}
+          error={errorMessage}
           onPokemonClick={handlePokemonClick}
           showPagination={showPagination}
           currentPage={currentPage}

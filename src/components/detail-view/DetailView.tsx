@@ -1,6 +1,9 @@
-import { useEffect, useState } from 'react';
-import { ApiService } from '../../services/api';
-import type { Pokemon } from '../../types/index';
+import { useAppDispatch } from '../../store/hooks';
+import {
+  useGetPokemonDetailQuery,
+  pokemonApi,
+  extractErrorMessage,
+} from '../../store/pokemonApi';
 import styles from './DetailView.module.scss';
 
 interface DetailViewProps {
@@ -9,42 +12,22 @@ interface DetailViewProps {
 }
 
 function DetailView({ pokemonId, onClose }: DetailViewProps) {
-  const [pokemon, setPokemon] = useState<Pokemon | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const dispatch = useAppDispatch();
+  const {
+    data: pokemon,
+    isFetching,
+    error,
+    refetch,
+  } = useGetPokemonDetailQuery(pokemonId);
 
-  useEffect(() => {
-    const fetchPokemonDetails = async () => {
-      setIsLoading(true);
-      setError(null);
-
-      try {
-        console.log('Fetching details for:', pokemonId);
-        const pokemons = await ApiService.searchPokemons(pokemonId);
-
-        if (pokemons.length > 0) {
-          setPokemon(pokemons[0]);
-        } else {
-          setError('Pokemon not found');
-        }
-      } catch (err) {
-        console.error('Error fetching Pokemon:', err);
-        setError('Failed to load Pokemon details');
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    if (pokemonId) {
-      fetchPokemonDetails();
-    }
-  }, [pokemonId]);
-
-  const handleClose = () => {
-    onClose();
+  const handleRefresh = () => {
+    dispatch(
+      pokemonApi.util.invalidateTags([{ type: 'PokemonDetail', id: pokemonId }])
+    );
+    refetch();
   };
 
-  if (isLoading) {
+  if (isFetching) {
     return (
       <div className={styles.detailView}>
         <div className={styles.loading}>Loading details...</div>
@@ -53,10 +36,12 @@ function DetailView({ pokemonId, onClose }: DetailViewProps) {
   }
 
   if (error || !pokemon) {
+    const message = error ? extractErrorMessage(error) : 'Pokemon not found';
+
     return (
       <div className={styles.detailView}>
-        <div className={styles.error}>{error || 'Pokemon not found'}</div>
-        <button onClick={handleClose} className={styles.closeButton}>
+        <div className={styles.error}>{message}</div>
+        <button onClick={onClose} className={styles.closeButton}>
           Close
         </button>
       </div>
@@ -65,9 +50,14 @@ function DetailView({ pokemonId, onClose }: DetailViewProps) {
 
   return (
     <div className={styles.detailView}>
-      <button onClick={handleClose} className={styles.closeButton}>
-        ✖ Close
-      </button>
+      <div className={styles.topBar}>
+        <button onClick={handleRefresh} className={styles.refreshButton}>
+          🔄 Refresh
+        </button>
+        <button onClick={onClose} className={styles.closeButton}>
+          ✖ Close
+        </button>
+      </div>
       <div className={styles.content}>
         {pokemon.imageUrl && (
           <img

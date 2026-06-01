@@ -1,18 +1,18 @@
 import Search from '../search/Search';
 import Results from '../results/Results';
 import Pagination from '../pagination/Pagination';
-import type { Pokemon } from '../../types';
 import styles from './LeftPanel.module.scss';
 
 interface LeftPanelProps {
   searchTerm: string;
   onSearch: (term: string) => void;
   onTestError: () => void;
+  onRefresh: () => void;
   onPageReset: () => void;
-  paginatedPokemons: Pokemon[];
+  paginatedNames: string[];
   isLoading: boolean;
   error: string | null;
-  onPokemonClick: (pokemon: Pokemon) => void;
+  onPokemonClick: (name: string) => void;
   showPagination: boolean;
   currentPage: number;
   totalPages: number;
@@ -23,8 +23,9 @@ function LeftPanel({
   searchTerm,
   onSearch,
   onTestError,
+  onRefresh,
   onPageReset,
-  paginatedPokemons,
+  paginatedNames,
   isLoading,
   error,
   onPokemonClick,
@@ -38,11 +39,12 @@ function LeftPanel({
       <Search
         onSearch={onSearch}
         onTestError={onTestError}
+        onRefresh={onRefresh}
         currentSearchTerm={searchTerm}
         onPageReset={onPageReset}
       />
       <Results
-        items={paginatedPokemons}
+        names={paginatedNames}
         isLoading={isLoading}
         error={error}
         onPokemonClick={onPokemonClick}

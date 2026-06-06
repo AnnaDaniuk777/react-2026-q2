@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState } from 'react';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
 import styles from './Search.module.scss';
 
@@ -20,7 +20,7 @@ function Search({
   const [savedTerm, setSavedTerm] = useLocalStorage<string>('searchTerm', '');
   const [inputValue, setInputValue] = useState(savedTerm);
 
-  const handleSearch = useCallback(() => {
+  const handleSearch = () => {
     const trimmedTerm = inputValue.trim();
 
     if (trimmedTerm === currentSearchTerm.trim()) return;
@@ -28,23 +28,20 @@ function Search({
     setSavedTerm(trimmedTerm);
     onPageReset?.();
     onSearch(trimmedTerm);
-  }, [inputValue, currentSearchTerm, onSearch, onPageReset, setSavedTerm]);
+  };
 
-  const handleClear = useCallback(() => {
+  const handleClear = () => {
     setInputValue('');
     setSavedTerm('');
     onPageReset?.();
     onSearch('');
-  }, [onSearch, onPageReset, setSavedTerm]);
+  };
 
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      if (e.key === 'Enter') {
-        handleSearch();
-      }
-    },
-    [handleSearch]
-  );
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      handleSearch();
+    }
+  };
 
   return (
     <div className={styles.searchContainer}>

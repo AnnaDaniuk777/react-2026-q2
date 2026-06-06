@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
   BrowserRouter,
   Routes,
@@ -17,6 +17,7 @@ import {
   useSearchPokemonsQuery,
   pokemonApi,
   extractErrorMessage,
+  TAGS,
 } from './store/pokemonApi';
 import { ThemeProvider } from './components/theme-provider/ThemeProvider';
 import Header from './components/header/Header';
@@ -65,35 +66,29 @@ function MainLayout() {
     throw new Error('Test error! Caught by Error Boundary.');
   }
 
-  const handleSearch = useCallback(
-    (term: string) => {
-      dispatch(setSearchTerm(term));
-      resetPage();
-    },
-    [dispatch, resetPage]
-  );
+  const handleSearch = (term: string) => {
+    dispatch(setSearchTerm(term));
+    resetPage();
+  };
 
-  const handleRefresh = useCallback(() => {
-    dispatch(pokemonApi.util.invalidateTags(['PokemonList', 'PokemonDetail']));
+  const handleRefresh = () => {
+    dispatch(pokemonApi.util.invalidateTags([TAGS.LIST, TAGS.DETAIL]));
     refetch();
-  }, [dispatch, refetch]);
+  };
 
-  const handleTestError = useCallback(() => {
+  const handleTestError = () => {
     setShouldThrowError(true);
-  }, []);
+  };
 
-  const handlePokemonClick = useCallback(
-    (name: string) => {
-      const page = searchParams.get('page') || '1';
-      navigate(`/details/${name.toLowerCase()}?page=${page}`);
-    },
-    [navigate, searchParams]
-  );
+  const handlePokemonClick = (name: string) => {
+    const page = searchParams.get('page') || '1';
+    navigate(`/details/${name.toLowerCase()}?page=${page}`);
+  };
 
-  const handleCloseDetails = useCallback(() => {
+  const handleCloseDetails = () => {
     const page = searchParams.get('page') || '1';
     navigate(`/?page=${page}`);
-  }, [navigate, searchParams]);
+  };
 
   const errorMessage = error ? extractErrorMessage(error) : null;
 

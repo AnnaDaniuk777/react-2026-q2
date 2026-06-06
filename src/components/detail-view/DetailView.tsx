@@ -3,6 +3,7 @@ import {
   useGetPokemonDetailQuery,
   pokemonApi,
   extractErrorMessage,
+  TAGS,
 } from '../../store/pokemonApi';
 import styles from './DetailView.module.scss';
 
@@ -22,7 +23,7 @@ function DetailView({ pokemonId, onClose }: DetailViewProps) {
 
   const handleRefresh = () => {
     dispatch(
-      pokemonApi.util.invalidateTags([{ type: 'PokemonDetail', id: pokemonId }])
+      pokemonApi.util.invalidateTags([{ type: TAGS.DETAIL, id: pokemonId }])
     );
     refetch();
   };

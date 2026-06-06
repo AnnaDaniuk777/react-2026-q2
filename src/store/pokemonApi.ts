@@ -11,6 +11,11 @@ const BASE_URL = 'https://pokeapi.co/api/v2';
 
 const TTL_SECONDS = Number(import.meta.env.VITE_CACHE_TTL_SECONDS) || 60;
 
+export const TAGS = {
+  LIST: 'PokemonList',
+  DETAIL: 'PokemonDetail',
+} as const;
+
 const extractDescription = (species: PokemonSpecies): string => {
   const englishEntry = species.flavor_text_entries.find(
     (entry) => entry.language.name === 'en'
@@ -45,7 +50,7 @@ export const pokemonApi = createApi({
   reducerPath: 'pokemonApi',
   baseQuery: fetchBaseQuery({ baseUrl: BASE_URL }),
   keepUnusedDataFor: TTL_SECONDS,
-  tagTypes: ['PokemonList', 'PokemonDetail'],
+  tagTypes: [TAGS.LIST, TAGS.DETAIL],
   endpoints: (builder) => ({
     searchPokemons: builder.query<string[], string>({
       async queryFn(searchTerm) {
@@ -81,7 +86,7 @@ export const pokemonApi = createApi({
         }
       },
       providesTags: (_result, _error, searchTerm) => [
-        { type: 'PokemonList', id: searchTerm || 'ALL' },
+        { type: TAGS.LIST, id: searchTerm || 'ALL' },
       ],
     }),
 
@@ -101,7 +106,7 @@ export const pokemonApi = createApi({
         return { data: pokemon };
       },
       providesTags: (_result, _error, name) => [
-        { type: 'PokemonDetail', id: name },
+        { type: TAGS.DETAIL, id: name },
       ],
     }),
   }),

@@ -6,6 +6,7 @@ import Search from './Search';
 describe('Search Component', () => {
   const mockOnSearch = vi.fn();
   const mockOnTestError = vi.fn();
+  const mockOnRefresh = vi.fn();
   const mockOnPageReset = vi.fn();
 
   beforeEach(() => {
@@ -19,6 +20,7 @@ describe('Search Component', () => {
         <Search
           onSearch={mockOnSearch}
           onTestError={mockOnTestError}
+          onRefresh={mockOnRefresh}
           currentSearchTerm=""
         />
       );
@@ -38,6 +40,7 @@ describe('Search Component', () => {
         <Search
           onSearch={mockOnSearch}
           onTestError={mockOnTestError}
+          onRefresh={mockOnRefresh}
           currentSearchTerm=""
         />
       );
@@ -51,6 +54,7 @@ describe('Search Component', () => {
         <Search
           onSearch={mockOnSearch}
           onTestError={mockOnTestError}
+          onRefresh={mockOnRefresh}
           currentSearchTerm=""
         />
       );
@@ -64,6 +68,7 @@ describe('Search Component', () => {
         <Search
           onSearch={mockOnSearch}
           onTestError={mockOnTestError}
+          onRefresh={mockOnRefresh}
           currentSearchTerm=""
         />
       );
@@ -78,6 +83,7 @@ describe('Search Component', () => {
         <Search
           onSearch={mockOnSearch}
           onTestError={mockOnTestError}
+          onRefresh={mockOnRefresh}
           currentSearchTerm=""
         />
       );
@@ -93,6 +99,7 @@ describe('Search Component', () => {
         <Search
           onSearch={mockOnSearch}
           onTestError={mockOnTestError}
+          onRefresh={mockOnRefresh}
           currentSearchTerm=""
         />
       );
@@ -114,6 +121,7 @@ describe('Search Component', () => {
         <Search
           onSearch={mockOnSearch}
           onTestError={mockOnTestError}
+          onRefresh={mockOnRefresh}
           currentSearchTerm=""
         />
       );
@@ -135,6 +143,7 @@ describe('Search Component', () => {
         <Search
           onSearch={mockOnSearch}
           onTestError={mockOnTestError}
+          onRefresh={mockOnRefresh}
           currentSearchTerm="pikachu"
         />
       );
@@ -153,6 +162,7 @@ describe('Search Component', () => {
         <Search
           onSearch={mockOnSearch}
           onTestError={mockOnTestError}
+          onRefresh={mockOnRefresh}
           currentSearchTerm=""
         />
       );
@@ -168,6 +178,7 @@ describe('Search Component', () => {
         <Search
           onSearch={mockOnSearch}
           onTestError={mockOnTestError}
+          onRefresh={mockOnRefresh}
           currentSearchTerm=""
           onPageReset={mockOnPageReset}
         />
@@ -190,6 +201,7 @@ describe('Search Component', () => {
         <Search
           onSearch={mockOnSearch}
           onTestError={mockOnTestError}
+          onRefresh={mockOnRefresh}
           currentSearchTerm=""
         />
       );
@@ -209,6 +221,7 @@ describe('Search Component', () => {
         <Search
           onSearch={mockOnSearch}
           onTestError={mockOnTestError}
+          onRefresh={mockOnRefresh}
           currentSearchTerm=""
         />
       );
@@ -224,6 +237,7 @@ describe('Search Component', () => {
         <Search
           onSearch={mockOnSearch}
           onTestError={mockOnTestError}
+          onRefresh={mockOnRefresh}
           currentSearchTerm=""
         />
       );

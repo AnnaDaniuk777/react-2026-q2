@@ -1,27 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { Provider } from 'react-redux';
-import { configureStore } from '@reduxjs/toolkit';
-import pokemonReducer from '../../store/pokemonSlice';
 import type { Pokemon } from '../../types/index';
+import { createTestStore } from '../../test/renderWithStore';
 import Flyout from './Flyout';
 
-const createMockStore = (selectedItems: Pokemon[]) => {
-  return configureStore({
-    reducer: {
-      pokemon: pokemonReducer,
-    },
-    preloadedState: {
-      pokemon: {
-        pokemons: [],
-        searchTerm: '',
-        isLoading: false,
-        error: null,
-        selectedItems,
-      },
-    },
-  });
-};
+const createMockStore = (selectedItems: Pokemon[]) =>
+  createTestStore({ selectedItems });
 
 describe('Flyout Component', () => {
   beforeEach(() => {

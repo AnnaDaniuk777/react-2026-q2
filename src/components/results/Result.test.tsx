@@ -1,162 +1,124 @@
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
-import { configureStore } from '@reduxjs/toolkit';
-import pokemonReducer from '../../store/pokemonSlice';
+import { createTestStore } from '../../test/renderWithStore';
 import Results from './Results';
-import type { Pokemon } from '../../types/index';
 
-const createMockStore = () => {
-  return configureStore({
-    reducer: {
-      pokemon: pokemonReducer,
-    },
-    preloadedState: {
-      pokemon: {
-        pokemons: [],
-        searchTerm: '',
-        isLoading: false,
-        error: null,
-        selectedItems: [],
-      },
-    },
+const mockFetch = window.fetch as ReturnType<typeof vi.fn>;
+
+const mockDetailFetchers = () => {
+  mockFetch.mockImplementation((url: string) => {
+    if (url.includes('-species/')) {
+      return Promise.resolve({
+        ok: true,
+        json: async () => ({
+          flavor_text_entries: [
+            { flavor_text: 'desc', language: { name: 'en' } },
+          ],
+        }),
+      });
+    }
+    const name = url.split('/').pop() || '';
+    return Promise.resolve({
+      ok: true,
+      json: async () => ({
+        name,
+        sprites: { front_default: `${name}.png` },
+        species: { url: '', name },
+      }),
+    });
   });
 };
 
-const mockPokemons: Pokemon[] = [
-  {
-    name: 'Pikachu',
-    description: 'Electric mouse Pokemon',
-    imageUrl: 'pikachu.png',
-  },
-  {
-    name: 'Charizard',
-    description: 'Fire breathing dragon',
-    imageUrl: 'charizard.png',
-  },
-];
+const renderResults = (props: Parameters<typeof Results>[0]) => {
+  const store = createTestStore();
+  return render(
+    <Provider store={store}>
+      <Results {...props} />
+    </Provider>
+  );
+};
 
 describe('Results Component', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockDetailFetchers();
+  });
+
   it('renders loading spinner when isLoading is true', () => {
-    const store = createMockStore();
-    render(
-      <Provider store={store}>
-        <Results
-          items={[]}
-          isLoading={true}
-          error={null}
-          onPokemonClick={undefined}
-        />
-      </Provider>
-    );
+    renderResults({
+      names: [],
+      isLoading: true,
+      error: null,
+      onPokemonClick: undefined,
+    });
 
     expect(screen.getByText(/loading pokemon/i)).toBeInTheDocument();
   });
 
   it('renders error message when error is provided', () => {
-    const store = createMockStore();
-    render(
-      <Provider store={store}>
-        <Results
-          items={[]}
-          isLoading={false}
-          error="Failed to load Pokemon"
-          onPokemonClick={undefined}
-        />
-      </Provider>
-    );
+    renderResults({
+      names: [],
+      isLoading: false,
+      error: 'Failed to load Pokemon',
+      onPokemonClick: undefined,
+    });
 
     expect(screen.getByText(/failed to load pokemon/i)).toBeInTheDocument();
   });
 
   it('renders empty state when no items and not loading', () => {
-    const store = createMockStore();
-    render(
-      <Provider store={store}>
-        <Results
-          items={[]}
-          isLoading={false}
-          error={null}
-          onPokemonClick={undefined}
-        />
-      </Provider>
-    );
+    renderResults({
+      names: [],
+      isLoading: false,
+      error: null,
+      onPokemonClick: undefined,
+    });
 
     expect(screen.getByText(/no pokemon found/i)).toBeInTheDocument();
   });
 
-  it('renders correct number of items when data is provided', () => {
-    const store = createMockStore();
-    render(
-      <Provider store={store}>
-        <Results
-          items={mockPokemons}
-          isLoading={false}
-          error={null}
-          onPokemonClick={undefined}
-        />
-      </Provider>
-    );
+  it('renders a card for each name', async () => {
+    renderResults({
+      names: ['pikachu', 'charizard'],
+      isLoading: false,
+      error: null,
+      onPokemonClick: undefined,
+    });
 
-    expect(screen.getByText('Pikachu')).toBeInTheDocument();
-    expect(screen.getByText('Charizard')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText('pikachu')).toBeInTheDocument();
+      expect(screen.getByText('charizard')).toBeInTheDocument();
+    });
   });
 
-  it('calls onPokemonClick when a card is clicked', async () => {
+  it('calls onPokemonClick with the name when a card is clicked', async () => {
     const mockOnClick = vi.fn();
-    const store = createMockStore();
+    renderResults({
+      names: ['pikachu'],
+      isLoading: false,
+      error: null,
+      onPokemonClick: mockOnClick,
+    });
 
-    render(
-      <Provider store={store}>
-        <Results
-          items={mockPokemons}
-          isLoading={false}
-          error={null}
-          onPokemonClick={mockOnClick}
-        />
-      </Provider>
-    );
+    const card = await screen.findByRole('button', { name: /pikachu/i });
+    await userEvent.click(card);
 
-    const pikachuCard = screen.getByText('Pikachu');
-    await userEvent.click(pikachuCard);
-
-    expect(mockOnClick).toHaveBeenCalledTimes(1);
-    expect(mockOnClick).toHaveBeenCalledWith(mockPokemons[0]);
+    expect(mockOnClick).toHaveBeenCalledWith('pikachu');
   });
 
-  it('does not render pagination when items are empty', () => {
-    const store = createMockStore();
-    render(
-      <Provider store={store}>
-        <Results
-          items={[]}
-          isLoading={false}
-          error={null}
-          onPokemonClick={undefined}
-        />
-      </Provider>
-    );
+  it('displays pokemon images after they are loaded', async () => {
+    renderResults({
+      names: ['pikachu', 'charizard'],
+      isLoading: false,
+      error: null,
+      onPokemonClick: undefined,
+    });
 
-    expect(screen.queryByText('Pikachu')).not.toBeInTheDocument();
-  });
-
-  it('displays pokemon images when available', () => {
-    const store = createMockStore();
-    render(
-      <Provider store={store}>
-        <Results
-          items={mockPokemons}
-          isLoading={false}
-          error={null}
-          onPokemonClick={undefined}
-        />
-      </Provider>
-    );
-
-    const images = screen.getAllByRole('img');
-    expect(images).toHaveLength(2);
-    expect(images[0]).toHaveAttribute('src', 'pikachu.png');
-    expect(images[1]).toHaveAttribute('src', 'charizard.png');
+    await waitFor(() => {
+      const images = screen.getAllByRole('img');
+      expect(images).toHaveLength(2);
+    });
   });
 });

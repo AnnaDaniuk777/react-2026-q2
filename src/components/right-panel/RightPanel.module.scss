@@ -1,27 +1,20 @@
 .rightPanel {
   width: 400px;
-  border-left: 1px solid #e0e0e0;
-  padding-left: 2rem;
+  flex-shrink: 0;
+  position: sticky;
+  top: 1rem;
+  align-self: flex-start;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
 
-  @media (max-width: 930px) {
-    width: 100%;
-    border-left: none;
-    padding-left: 0;
-    margin-top: 2rem;
+  @media (max-width: 1200px) {
+    width: 360px;
   }
-}
 
-.emptyDetails {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  color: #a0aec0;
-  text-align: center;
-
-  @media (max-width: 930px) {
-    .emptyDetails {
-      min-height: 200px;
-    }
+  @media (max-width: 900px) {
+    width: 100%;
+    position: static;
+    max-height: none;
+    margin-top: 0;
   }
 }

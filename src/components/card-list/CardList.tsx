@@ -1,34 +1,19 @@
-import Card from '../card/Card';
-import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import { toggleSelectItem } from '../../store/pokemonSlice';
-import type { Pokemon } from '../../types/index';
+import LazyCard from '../card/LazyCard';
 import styles from './CardList.module.scss';
+
 interface CardListProps {
-  pokemons: Pokemon[];
-  onPokemonClick?: (pokemon: Pokemon) => void;
+  names: string[];
+  onPokemonClick?: (name: string) => void;
 }
 
-function CardList({ pokemons, onPokemonClick }: CardListProps) {
-  const dispatch = useAppDispatch();
-  const selectedItems = useAppSelector((state) => state.pokemon.selectedItems);
-
-  const isSelected = (pokemon: Pokemon) => {
-    return selectedItems.some((p) => p.name === pokemon.name);
-  };
-
-  const handleSelectChange = (pokemon: Pokemon) => {
-    dispatch(toggleSelectItem(pokemon));
-  };
-
+function CardList({ names, onPokemonClick }: CardListProps) {
   return (
     <div className={styles.cardList}>
-      {pokemons.map((pokemon) => (
-        <Card
-          key={pokemon.name}
-          pokemon={pokemon}
-          onClick={() => onPokemonClick?.(pokemon)}
-          isSelected={isSelected(pokemon)}
-          onSelectChange={() => handleSelectChange(pokemon)}
+      {names.map((name) => (
+        <LazyCard
+          key={name}
+          name={name}
+          onClick={() => onPokemonClick?.(name)}
         />
       ))}
     </div>

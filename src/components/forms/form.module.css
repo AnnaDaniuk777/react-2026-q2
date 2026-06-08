@@ -1,0 +1,148 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.input,
+.select {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 1rem;
+  background-color: #fff;
+}
+
+.input:focus-visible,
+.select:focus-visible {
+  outline: 2px solid #6366f1;
+  outline-offset: 1px;
+  border-color: #6366f1;
+}
+
+.radioGroup {
+  display: flex;
+  gap: 1rem;
+}
+
+.radioLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 400;
+}
+
+.checkboxLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 400;
+}
+
+.error {
+  min-height: 1.1rem;
+  margin: 0;
+  font-size: 0.8rem;
+  color: #dc2626;
+  white-space: pre-wrap;
+}
+
+.actions {
+  margin-top: 0.5rem;
+}
+
+.submit {
+  width: 100%;
+  padding: 0.65rem 1rem;
+  border: none;
+  border-radius: 8px;
+  background-color: #4f46e5;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.submit:hover:not(:disabled) {
+  background-color: #4338ca;
+}
+
+.submit:disabled {
+  background-color: #c7d2fe;
+  cursor: not-allowed;
+}
+
+.strength {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.strengthTrack {
+  height: 6px;
+  border-radius: 999px;
+  background-color: #e2e8f0;
+  overflow: hidden;
+}
+
+.strengthFill {
+  height: 100%;
+  transition: width 0.2s ease;
+  background-color: #94a3b8;
+}
+
+.strengthFill[data-strength='weak'] {
+  background-color: #dc2626;
+}
+
+.strengthFill[data-strength='medium'] {
+  background-color: #f59e0b;
+}
+
+.strengthFill[data-strength='strong'] {
+  background-color: #16a34a;
+}
+
+.strengthLabel {
+  margin: 0;
+  font-size: 0.8rem;
+  text-transform: capitalize;
+  color: #475569;
+}
+
+.strengthChecks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+
+.strengthChecks li::before {
+  content: '✗ ';
+  color: #dc2626;
+}
+
+.strengthChecks li[data-met='true'] {
+  color: #16a34a;
+}
+
+.strengthChecks li[data-met='true']::before {
+  content: '✓ ';
+  color: #16a34a;
+}

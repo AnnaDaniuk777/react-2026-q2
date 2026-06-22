@@ -1,35 +1,35 @@
-import { Link } from 'react-router-dom';
+import { getTranslations } from 'next-intl/server';
+import { Link } from '@/i18n/navigation';
 import styles from './About.module.scss';
 
-function About() {
+async function About() {
+  const t = await getTranslations('About');
+
   return (
     <div className={styles.about}>
-      <Link to="/" className={styles.backLink}>
-        Back to Home
+      <Link href="/" className={styles.backLink}>
+        {t('back')}
       </Link>
 
-      <h2>About PokeApp</h2>
+      <h2>{t('title')}</h2>
 
       <div className={styles.content}>
-        <p>
-          This application allows you to search and explore Pokemon from the
-          PokeAPI.
-        </p>
+        <p>{t('intro')}</p>
 
-        <h3>Author</h3>
+        <h3>{t('authorTitle')}</h3>
         <p>
-          Created by{' '}
+          {t('createdBy')}{' '}
           <a
             href="https://github.com/AnnaDaniuk777"
             target="_blank"
             rel="noopener noreferrer"
             className={styles.externalLink}
           >
-            Anna Daniuk
+            {t('authorName')}
           </a>
         </p>
 
-        <h3>Course</h3>
+        <h3>{t('courseTitle')}</h3>
         <p>
           <a
             href="https://rs.school/courses/reactjs"
@@ -37,16 +37,17 @@ function About() {
             rel="noopener noreferrer"
             className={styles.externalLink}
           >
-            RS School React Course
+            {t('courseName')}
           </a>
         </p>
 
-        <h3>Technologies</h3>
+        <h3>{t('techTitle')}</h3>
         <ul>
-          <li>React with Hooks</li>
-          <li>React Router</li>
-          <li>TypeScript</li>
-          <li>SCSS Modules</li>
+          <li>{t('tech.next')}</li>
+          <li>{t('tech.react')}</li>
+          <li>{t('tech.intl')}</li>
+          <li>{t('tech.ts')}</li>
+          <li>{t('tech.scss')}</li>
         </ul>
       </div>
     </div>

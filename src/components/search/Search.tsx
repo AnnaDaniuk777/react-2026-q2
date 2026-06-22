@@ -1,81 +1,72 @@
+'use client';
+
 import { useState } from 'react';
-import { useLocalStorage } from '../../hooks/useLocalStorage';
+import { useTranslations } from 'next-intl';
+import { useRouter } from '@/i18n/navigation';
+import { searchAction } from '@/lib/actions';
 import styles from './Search.module.scss';
 
 interface SearchProps {
-  onSearch: (term: string) => void;
-  onTestError: () => void;
-  onRefresh: () => void;
-  currentSearchTerm: string;
-  onPageReset?: () => void;
+  defaultValue: string;
 }
 
-function Search({
-  onSearch,
-  onTestError,
-  onRefresh,
-  currentSearchTerm,
-  onPageReset,
-}: SearchProps) {
-  const [savedTerm, setSavedTerm] = useLocalStorage<string>('searchTerm', '');
-  const [inputValue, setInputValue] = useState(savedTerm);
+function Search({ defaultValue }: SearchProps) {
+  const t = useTranslations('Search');
+  const router = useRouter();
+  const [inputValue, setInputValue] = useState(defaultValue);
+  const [shouldThrow, setShouldThrow] = useState(false);
 
-  const handleSearch = () => {
-    const trimmedTerm = inputValue.trim();
-
-    if (trimmedTerm === currentSearchTerm.trim()) return;
-
-    setSavedTerm(trimmedTerm);
-    onPageReset?.();
-    onSearch(trimmedTerm);
-  };
+  if (shouldThrow) {
+    throw new Error('Test error! Caught by the error boundary.');
+  }
 
   const handleClear = () => {
     setInputValue('');
-    setSavedTerm('');
-    onPageReset?.();
-    onSearch('');
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
-      handleSearch();
-    }
+    router.push('/');
   };
 
   return (
-    <div className={styles.searchContainer}>
+    <form action={searchAction} className={styles.searchContainer}>
       <div className={styles.searchWrapper}>
         <div className={styles.inputWrapper}>
           <input
             type="text"
+            name="q"
             value={inputValue}
-            onChange={(e) => setInputValue(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder="Search Pokemon..."
+            onChange={(event) => setInputValue(event.target.value)}
+            placeholder={t('placeholder')}
             className={styles.searchInput}
           />
           {inputValue && (
             <button
+              type="button"
               onClick={handleClear}
               className={styles.clearButton}
-              aria-label="Clear"
+              aria-label={t('clear')}
             >
               ✖
             </button>
           )}
         </div>
-        <button onClick={handleSearch} className={styles.searchButton}>
-          🔍 Search
+        <button type="submit" className={styles.searchButton}>
+          {t('search')}
         </button>
-        <button onClick={onRefresh} className={styles.searchButton}>
-          🔄 Refresh
+        <button
+          type="button"
+          onClick={() => router.refresh()}
+          className={styles.searchButton}
+        >
+          {t('refresh')}
         </button>
       </div>
-      <button onClick={onTestError} className={styles.testButton}>
-        🧪 Test Error
+      <button
+        type="button"
+        onClick={() => setShouldThrow(true)}
+        className={styles.testButton}
+      >
+        {t('testError')}
       </button>
-    </div>
+    </form>
   );
 }
 

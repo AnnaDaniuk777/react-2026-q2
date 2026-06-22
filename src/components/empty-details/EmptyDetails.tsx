@@ -1,9 +1,12 @@
+import { getTranslations } from 'next-intl/server';
 import styles from './EmptyDetails.module.scss';
 
-function EmptyDetails() {
+async function EmptyDetails() {
+  const t = await getTranslations('Details');
+
   return (
     <div className={styles.emptyDetails}>
-      <p>Select a Pokemon to view details</p>
+      <p>{t('empty')}</p>
     </div>
   );
 }

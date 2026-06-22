@@ -1,9 +1,11 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import type { Pokemon } from '../types/index';
-import type { PokemonState } from './types';
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import type { Pokemon } from '@/types';
+
+interface PokemonState {
+  selectedItems: Pokemon[];
+}
 
 const initialState: PokemonState = {
-  searchTerm: '',
   selectedItems: [],
 };
 
@@ -11,10 +13,6 @@ const pokemonSlice = createSlice({
   name: 'pokemon',
   initialState,
   reducers: {
-    setSearchTerm: (state, action: PayloadAction<string>) => {
-      state.searchTerm = action.payload;
-    },
-
     toggleSelectItem: (state, action: PayloadAction<Pokemon>) => {
       const pokemon = action.payload;
       const index = state.selectedItems.findIndex(
@@ -34,6 +32,5 @@ const pokemonSlice = createSlice({
   },
 });
 
-export const { setSearchTerm, toggleSelectItem, unselectAll } =
-  pokemonSlice.actions;
+export const { toggleSelectItem, unselectAll } = pokemonSlice.actions;
 export default pokemonSlice.reducer;

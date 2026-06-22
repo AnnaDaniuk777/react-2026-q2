@@ -1,48 +1,38 @@
-import type { Pokemon } from '../../types/index';
+import Image from 'next/image';
+import { Link } from '@/i18n/navigation';
+import type { Pokemon } from '@/types';
+import { buildHomeHref } from '@/lib/search-params';
+import CardCheckbox from './CardCheckbox';
 import styles from './Card.module.scss';
 
 interface CardProps {
   pokemon: Pokemon;
-  onClick?: () => void;
-  isSelected?: boolean;
-  onSelectChange?: (checked: boolean) => void;
+  query: string;
+  page: number;
 }
 
-function Card({ pokemon, onClick, isSelected, onSelectChange }: CardProps) {
-  const handleCheckboxClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    onSelectChange?.(!isSelected);
-  };
-
-  const handleCardClick = () => {
-    onClick?.();
-  };
-
+function Card({ pokemon, query, page }: CardProps) {
   return (
-    <div
-      className={styles.card}
-      onClick={handleCardClick}
-      role="button"
-      tabIndex={0}
-    >
+    <div className={styles.card}>
       <div className={styles.checkboxWrapper}>
-        <input
-          type="checkbox"
-          checked={isSelected || false}
-          onChange={() => {}}
-          onClick={handleCheckboxClick}
-          aria-label={`Select ${pokemon.name}`}
-        />
+        <CardCheckbox pokemon={pokemon} />
       </div>
-      {pokemon.imageUrl && (
-        <img
-          src={pokemon.imageUrl}
-          alt={pokemon.name}
-          className={styles.image}
-        />
-      )}
-      <h3 className={styles.name}>{pokemon.name}</h3>
-      <p className={styles.description}>{pokemon.description}</p>
+      <Link
+        href={buildHomeHref({ q: query, page, details: pokemon.name })}
+        className={styles.cardLink}
+      >
+        {pokemon.imageUrl && (
+          <Image
+            src={pokemon.imageUrl}
+            alt={pokemon.name}
+            width={110}
+            height={110}
+            className={styles.image}
+          />
+        )}
+        <h3 className={styles.name}>{pokemon.name}</h3>
+        <p className={styles.description}>{pokemon.description}</p>
+      </Link>
     </div>
   );
 }

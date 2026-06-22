@@ -1,35 +1,57 @@
+import { getTranslations } from 'next-intl/server';
+import { Link } from '@/i18n/navigation';
+import { buildHomeHref } from '@/lib/search-params';
 import styles from './Pagination.module.scss';
 
 interface PaginationProps {
-  currentPage: number;
+  page: number;
   totalPages: number;
-  onPageChange: (page: number) => void;
+  query: string;
+  details: string;
 }
 
-function Pagination({
-  currentPage,
+async function Pagination({
+  page,
   totalPages,
-  onPageChange,
+  query,
+  details,
 }: PaginationProps) {
+  const t = await getTranslations('Pagination');
+
+  const hasPrevious = page > 1;
+  const hasNext = page < totalPages;
+
   return (
     <div className={styles.pagination}>
-      <button
-        onClick={() => onPageChange(currentPage - 1)}
-        disabled={currentPage === 1}
-        className={styles.pageButton}
-      >
-        Previous
-      </button>
+      {hasPrevious ? (
+        <Link
+          href={buildHomeHref({ q: query, page: page - 1, details })}
+          className={styles.pageButton}
+        >
+          {t('previous')}
+        </Link>
+      ) : (
+        <span className={`${styles.pageButton} ${styles.disabled}`}>
+          {t('previous')}
+        </span>
+      )}
+
       <span className={styles.pageInfo}>
-        Page {currentPage} of {totalPages}
+        {t('pageInfo', { current: page, total: totalPages })}
       </span>
-      <button
-        onClick={() => onPageChange(currentPage + 1)}
-        disabled={currentPage === totalPages}
-        className={styles.pageButton}
-      >
-        Next
-      </button>
+
+      {hasNext ? (
+        <Link
+          href={buildHomeHref({ q: query, page: page + 1, details })}
+          className={styles.pageButton}
+        >
+          {t('next')}
+        </Link>
+      ) : (
+        <span className={`${styles.pageButton} ${styles.disabled}`}>
+          {t('next')}
+        </span>
+      )}
     </div>
   );
 }

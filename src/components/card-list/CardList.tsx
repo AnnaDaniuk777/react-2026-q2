@@ -1,20 +1,18 @@
-import LazyCard from '../card/LazyCard';
+import Card from '@/components/card/Card';
+import type { Pokemon } from '@/types';
 import styles from './CardList.module.scss';
 
 interface CardListProps {
-  names: string[];
-  onPokemonClick?: (name: string) => void;
+  pokemons: Pokemon[];
+  query: string;
+  page: number;
 }
 
-function CardList({ names, onPokemonClick }: CardListProps) {
+function CardList({ pokemons, query, page }: CardListProps) {
   return (
     <div className={styles.cardList}>
-      {names.map((name) => (
-        <LazyCard
-          key={name}
-          name={name}
-          onClick={() => onPokemonClick?.(name)}
-        />
+      {pokemons.map((pokemon) => (
+        <Card key={pokemon.name} pokemon={pokemon} query={query} page={page} />
       ))}
     </div>
   );

@@ -1,59 +1,34 @@
-import Search from '../search/Search';
-import Results from '../results/Results';
-import Pagination from '../pagination/Pagination';
+import Search from '@/components/search/Search';
+import Results from '@/components/results/Results';
+import Pagination from '@/components/pagination/Pagination';
+import type { Pokemon } from '@/types';
 import styles from './LeftPanel.module.scss';
 
 interface LeftPanelProps {
-  searchTerm: string;
-  onSearch: (term: string) => void;
-  onTestError: () => void;
-  onRefresh: () => void;
-  onPageReset: () => void;
-  paginatedNames: string[];
-  isLoading: boolean;
-  error: string | null;
-  onPokemonClick: (name: string) => void;
-  showPagination: boolean;
-  currentPage: number;
+  query: string;
+  page: number;
   totalPages: number;
-  onPageChange: (page: number) => void;
+  pokemons: Pokemon[];
+  details: string;
 }
 
 function LeftPanel({
-  searchTerm,
-  onSearch,
-  onTestError,
-  onRefresh,
-  onPageReset,
-  paginatedNames,
-  isLoading,
-  error,
-  onPokemonClick,
-  showPagination,
-  currentPage,
+  query,
+  page,
   totalPages,
-  onPageChange,
+  pokemons,
+  details,
 }: LeftPanelProps) {
   return (
     <div className={styles.leftPanel}>
-      <Search
-        onSearch={onSearch}
-        onTestError={onTestError}
-        onRefresh={onRefresh}
-        currentSearchTerm={searchTerm}
-        onPageReset={onPageReset}
-      />
-      <Results
-        names={paginatedNames}
-        isLoading={isLoading}
-        error={error}
-        onPokemonClick={onPokemonClick}
-      />
-      {showPagination && (
+      <Search defaultValue={query} />
+      <Results pokemons={pokemons} query={query} page={page} />
+      {totalPages > 1 && (
         <Pagination
-          currentPage={currentPage}
+          page={page}
           totalPages={totalPages}
-          onPageChange={onPageChange}
+          query={query}
+          details={details}
         />
       )}
     </div>

@@ -1,0 +1,79 @@
+{
+  "Nav": {
+    "home": "Главная",
+    "about": "О проекте",
+    "dark": "🌙 Тёмная",
+    "light": "☀️ Светлая"
+  },
+  "LocaleSwitcher": {
+    "label": "Язык",
+    "en": "English",
+    "ru": "Русский"
+  },
+  "Header": {
+    "title": "⚡ PokeApp",
+    "subtitle": "Поиск и просмотр покемонов"
+  },
+  "Footer": {
+    "poweredBy": "Работает на PokeAPI"
+  },
+  "Search": {
+    "placeholder": "Поиск покемонов...",
+    "search": "🔍 Найти",
+    "refresh": "🔄 Обновить",
+    "clear": "Очистить",
+    "testError": "🧪 Тест ошибки"
+  },
+  "Results": {
+    "loading": "Загрузка покемонов...",
+    "errorTitle": "Упс! Что-то пошло не так",
+    "errorHint": "Попробуйте ещё раз.",
+    "emptyTitle": "Покемоны не найдены",
+    "emptyMessage": "Попробуйте другой запрос!"
+  },
+  "Pagination": {
+    "previous": "Назад",
+    "next": "Вперёд",
+    "pageInfo": "Страница {current} из {total}"
+  },
+  "Details": {
+    "empty": "Выберите покемона, чтобы увидеть детали",
+    "close": "✖ Закрыть",
+    "notFound": "Покемон не найден"
+  },
+  "Flyout": {
+    "selected": "📦 Выбрано:",
+    "item": "элемент",
+    "items": "элементов",
+    "unselectAll": "✖ Снять выбор",
+    "downloadCsv": "📥 Скачать CSV"
+  },
+  "About": {
+    "back": "На главную",
+    "title": "О приложении PokeApp",
+    "intro": "Это приложение позволяет искать и просматривать покемонов из PokeAPI.",
+    "authorTitle": "Автор",
+    "authorName": "Анна Данюк",
+    "createdBy": "Создано",
+    "courseTitle": "Курс",
+    "courseName": "RS School React Course",
+    "techTitle": "Технологии",
+    "tech": {
+      "next": "Next.js (App Router)",
+      "react": "React Server Components",
+      "intl": "next-intl",
+      "ts": "TypeScript",
+      "scss": "SCSS-модули"
+    }
+  },
+  "NotFound": {
+    "code": "404",
+    "title": "Страница не найдена",
+    "message": "Запрашиваемая страница не существует.",
+    "home": "Вернуться на главную"
+  },
+  "Error": {
+    "title": "Запасной интерфейс",
+    "reset": "🔄 Попробовать снова"
+  }
+}

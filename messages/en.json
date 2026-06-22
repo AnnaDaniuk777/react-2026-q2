@@ -1,0 +1,79 @@
+{
+  "Nav": {
+    "home": "Home",
+    "about": "About",
+    "dark": "🌙 Dark",
+    "light": "☀️ Light"
+  },
+  "LocaleSwitcher": {
+    "label": "Language",
+    "en": "English",
+    "ru": "Русский"
+  },
+  "Header": {
+    "title": "⚡ PokeApp",
+    "subtitle": "Search and explore Pokemon"
+  },
+  "Footer": {
+    "poweredBy": "Powered by PokeAPI"
+  },
+  "Search": {
+    "placeholder": "Search Pokemon...",
+    "search": "🔍 Search",
+    "refresh": "🔄 Refresh",
+    "clear": "Clear",
+    "testError": "🧪 Test Error"
+  },
+  "Results": {
+    "loading": "Loading Pokemon...",
+    "errorTitle": "Oops! Something went wrong",
+    "errorHint": "Please try again.",
+    "emptyTitle": "No Pokemon found",
+    "emptyMessage": "Try a different search term!"
+  },
+  "Pagination": {
+    "previous": "Previous",
+    "next": "Next",
+    "pageInfo": "Page {current} of {total}"
+  },
+  "Details": {
+    "empty": "Select a Pokemon to view details",
+    "close": "✖ Close",
+    "notFound": "Pokemon not found"
+  },
+  "Flyout": {
+    "selected": "📦 Selected:",
+    "item": "item",
+    "items": "items",
+    "unselectAll": "✖ Unselect all",
+    "downloadCsv": "📥 Download CSV"
+  },
+  "About": {
+    "back": "Back to Home",
+    "title": "About PokeApp",
+    "intro": "This application allows you to search and explore Pokemon from the PokeAPI.",
+    "authorTitle": "Author",
+    "authorName": "Anna Daniuk",
+    "createdBy": "Created by",
+    "courseTitle": "Course",
+    "courseName": "RS School React Course",
+    "techTitle": "Technologies",
+    "tech": {
+      "next": "Next.js (App Router)",
+      "react": "React Server Components",
+      "intl": "next-intl",
+      "ts": "TypeScript",
+      "scss": "SCSS Modules"
+    }
+  },
+  "NotFound": {
+    "code": "404",
+    "title": "Page Not Found",
+    "message": "The page you are looking for does not exist.",
+    "home": "Go Back to Home"
+  },
+  "Error": {
+    "title": "Fallback UI",
+    "reset": "🔄 Try Again"
+  }
+}

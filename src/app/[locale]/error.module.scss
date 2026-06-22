@@ -1,0 +1,45 @@
+.errorFallback {
+  text-align: center;
+  padding: 60px 20px;
+  background: var(--bg-secondary, #fff5f5);
+  border-radius: 12px;
+  margin: 20px auto;
+  max-width: 600px;
+}
+
+.errorIcon {
+  font-size: 64px;
+  margin-bottom: 20px;
+}
+
+.errorTitle {
+  color: var(--error-color, #c53030);
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.errorMessage {
+  color: var(--text-secondary, #742a2a);
+  font-size: 16px;
+  margin-bottom: 24px;
+  max-width: 500px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.resetButton {
+  padding: 12px 28px;
+  background: #48bb78;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.3s;
+
+  &:hover {
+    background: #38a169;
+  }
+}

@@ -1,138 +1,106 @@
-# PokeApp - Pokemon Search Application
+# PokeApp — Next.js SSR (App Router)
 
-A React application for searching and exploring Pokemon using the [PokeAPI](https://pokeapi.co/). Built with Functional Components, React Hooks, React Router, and Redux Toolkit with RTK Query.
+A Pokemon search & explore application built with **Next.js App Router**, server
+components, server actions and **next-intl** internationalization. It consumes
+the [PokeAPI](https://pokeapi.co/). This is the migration of the previous
+Vite + React Router + RTK Query application to Next.js with server-side
+rendering.
 
 ## 🎯 Features
 
-### Core Features
-
-- **Search Pokemon** - Find Pokemon by name with partial matching
-- **Pagination** - Navigate through pages of search results with URL synchronization
-- **Master-Detail View** - Split view showing Pokemon list and details side by side
-- **Lazy Loading** - Each card fetches its own details independently and is cached individually
-- **Persistent Search** - Search terms are saved in localStorage
-- **URL Synchronization** - Current page and selected Pokemon are reflected in URL
-- **Selection & CSV Export** - Select multiple Pokemon and download as CSV
-- **Light / Dark Theme** - Toggle between themes (persisted in localStorage)
-- **About Page** - Information about the application and its author
-- **404 Page** - Clear error page for unknown routes
-
-### Data Layer (RTK Query)
-
-- **Automatic caching** - Repeated queries with the same argument reuse cached data
-- **Configurable cache TTL** - Set via `VITE_CACHE_TTL_SECONDS` environment variable (default 60s)
-- **Tag-based invalidation** - Endpoints expose `PokemonList` / `PokemonDetail` tags
-- **Manual refresh** - Refresh buttons in the list and detail views invalidate cache and refetch
-- **Loading states** - `isFetching` from generated hooks drives spinners and skeletons
-- **Error handling** - Network and HTTP errors mapped to readable messages
-
-### UI/UX
-
-- **Responsive Design** - Fluid layout from mobile (320px) to desktop (1400px+) via `clamp()` sizing
-- **Accessible focus styles** - `:focus-visible` for keyboard navigation
-- **Reduced motion** - Respects `prefers-reduced-motion`
-- **Error Boundary** - Graceful recovery from rendering errors
-- **Smooth animations** - Fade-in, slide-in, and shimmer placeholders
+- **Search results rendered on the server (SSR)** — the list and the details
+  panel shell are server components; the initial load (with page / query params)
+  is rendered on the server.
+- **Server actions** — the search form submits through a Next.js server action;
+  selecting an item triggers server-side data fetching for the details panel.
+- **Internationalization (next-intl)** — English & Russian, with a client-side
+  language switcher and `[locale]` file-based routing.
+- **Localized navigation** — all links use the `createNavigation` helpers from
+  next-intl so the active locale is preserved.
+- **Shared layout** — header / footer / providers wrap every page.
+- **Statically generated About page (SSG)** — a server-only component with no
+  client logic or runtime data fetching.
+- **Server-side CSV export** — selected Pokemon are compiled into a CSV by a
+  route handler and streamed back as a file download (no client DOM hacks).
+- **`next/image`** for all images, with remote patterns configured for PokeAPI
+  sprites.
+- **404 page** — localized not-found for unknown routes.
+- **Light / Dark theme** — hand-rolled via React Context + localStorage.
 
 ## 🛠️ Tech Stack
 
-- **React 19** (Functional Components with Hooks)
-- **React Router v7** - Navigation and URL management
-- **Redux Toolkit + RTK Query** - State management and data fetching with caching
-- **TypeScript** - Type safety
-- **Vite** - Build tool
-- **PokeAPI** - RESTful API
-- **SCSS Modules** - Component-scoped styling
-- **ESLint + Prettier** - Code quality
-- **Husky** - Git hooks
-- **Vitest + Testing Library** - Unit testing
+- **Next.js 15** (App Router, React Server Components, Server Actions)
+- **React 19**
+- **next-intl** — internationalization & locale-aware navigation
+- **Redux Toolkit** — client-side selection state for the CSV export
+- **TypeScript** — type safety
+- **SCSS Modules** — component-scoped styling
+- **ESLint + Prettier + Husky** — code quality
 
 ## 📦 Installation
 
 ```bash
-# Clone the repository
-git clone <your-repo-url>
-
-# Navigate to project directory
-cd react-2026-q2
-
-# Install dependencies
 npm install
+npm run dev      # http://localhost:3000  ->  redirects to /en
+```
 
-# Start development server
-npm run dev
+```bash
+npm run build    # production build
+npm start        # serve the production build
+npm run lint     # lint
 ```
 
 ## ⚙️ Environment Variables
 
-Create a `.env` file in the project root:
+`.env`:
 
 ```env
-VITE_CACHE_TTL_SECONDS=60
+CACHE_TTL_SECONDS=60
 ```
 
-| Variable                 | Default | Purpose                                                       |
-| ------------------------ | ------- | ------------------------------------------------------------- |
-| `VITE_CACHE_TTL_SECONDS` | `60`    | How long RTK Query keeps unused cache entries before eviction |
-
-## 🧪 Testing
-
-```bash
-# Run all tests in watch mode
-npm test
-
-# Run tests once (without watch)
-npm run test:run
-
-# Run tests with coverage report
-npm run test:coverage
-
-# Run a specific test file
-npm test -- src/components/search/Search.test.tsx
-```
+| Variable            | Default | Purpose                                                     |
+| ------------------- | ------- | ----------------------------------------------------------- |
+| `CACHE_TTL_SECONDS` | `60`    | `revalidate` window for the server-side PokeAPI data cache. |
 
 ## 🏗️ Project Structure
 
 ```text
+messages/                # next-intl translation dictionaries (en, ru)
 src/
-├── components/
-│   ├── about/           # About page
-│   ├── card/            # Pokemon card + LazyCard wrapper
-│   ├── card-list/       # Grid of Pokemon cards
-│   ├── detail-view/     # Pokemon details panel
-│   ├── empty-details/   # Empty state for details panel
-│   ├── error-boundary/  # Error boundary component
-│   ├── flyout/          # Selection counter + CSV download
-│   ├── footer/          # Footer component
-│   ├── header/          # Header with navigation
-│   ├── left-panel/      # Left panel with search results
-│   ├── loading-spinner/ # Loading indicator
-│   ├── navigation/      # Navigation links + theme toggle
-│   ├── not-found/       # 404 page
-│   ├── pagination/      # Pagination controls
-│   ├── results/         # Search results container
-│   ├── right-panel/     # Right panel with details
-│   ├── search/          # Search input + refresh button
-│   └── theme-provider/  # Theme context provider
-├── contexts/
-│   └── ThemeContext.tsx       # Theme context definition
-├── hooks/
-│   ├── useLocalStorage.ts     # Custom hook for localStorage
-│   ├── usePagination.ts       # Custom hook for pagination logic
-│   └── useTheme.ts            # Custom hook for theme access
-├── store/
-│   ├── index.ts               # Redux store configuration
-│   ├── hooks.ts               # Typed Redux hooks
-│   ├── pokemonApi.ts          # RTK Query endpoints
-│   ├── pokemonSlice.ts        # UI state (search term, selected items)
-│   └── types.ts               # Store type definitions
-├── test/
-│   ├── setup.ts               # Test configuration and mocks
-│   └── renderWithStore.tsx    # Test helper for store-wrapped renders
-├── types/
-│   └── index.ts               # TypeScript type definitions
-├── App.tsx
-├── App.module.scss
-├── declarations.d.ts
-└── main.tsx
+├── app/
+│   ├── globals.scss            # theme variables + base styles
+│   ├── not-found.tsx           # global (non-localized) fallback
+│   ├── api/csv/route.ts        # server route handler: CSV generation
+│   └── [locale]/
+│       ├── layout.tsx          # shared layout + providers (root)
+│       ├── page.tsx            # search results page (SSR)
+│       ├── loading.tsx         # streaming loading UI
+│       ├── error.tsx           # error boundary
+│       ├── not-found.tsx       # localized 404
+│       ├── [...rest]/page.tsx  # catch-all -> notFound()
+│       └── about/page.tsx      # statically generated About (SSG)
+├── components/                 # server & client components
+├── contexts/ThemeContext.tsx   # theme context
+├── hooks/useTheme.ts           # theme hook
+├── i18n/                       # routing, navigation, request config
+├── lib/
+│   ├── pokemon.ts              # server-side PokeAPI data layer
+│   ├── csv.ts                  # CSV builder
+│   ├── actions.ts              # search server action
+│   └── search-params.ts        # locale-aware href helper
+├── store/                      # Redux (selection state) + per-request provider
+├── types/                      # shared TypeScript types
+└── middleware.ts               # next-intl locale middleware
 ```
+
+## 🌐 Internationalization
+
+Routes are prefixed with the locale (`/en`, `/ru`). The default locale is
+English. Switching languages is handled client-side by the language switcher in
+the header; all navigation goes through `next-intl`'s `Link` / `useRouter`.
+
+## 📤 CSV Export
+
+Ticking Pokemon cards stores them in Redux. The flyout submits a native form
+`POST` to `/api/csv`; the route handler compiles the CSV on the server and
+returns it with `Content-Disposition: attachment` so the browser downloads it.

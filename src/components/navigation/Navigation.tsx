@@ -1,21 +1,27 @@
-import { Link } from 'react-router-dom';
-import { useTheme } from '../../hooks/useTheme';
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
+import { useTheme } from '@/hooks/useTheme';
+import LocaleSwitcher from '@/components/locale-switcher/LocaleSwitcher';
 import styles from './Navigation.module.scss';
 
 function Navigation() {
   const { theme, toggleTheme } = useTheme();
+  const t = useTranslations('Nav');
 
   return (
     <nav className={styles.nav}>
-      <Link to="/" className={styles.navLink}>
-        Home
+      <Link href="/" className={styles.navLink}>
+        {t('home')}
       </Link>
-      <Link to="/about" className={styles.navLink}>
-        About
+      <Link href="/about" className={styles.navLink}>
+        {t('about')}
       </Link>
       <button onClick={toggleTheme} className={styles.themeButton}>
-        {theme === 'light' ? '🌙 Dark' : '☀️ Light'}
+        {theme === 'light' ? t('dark') : t('light')}
       </button>
+      <LocaleSwitcher />
     </nav>
   );
 }

@@ -1,12 +1,15 @@
-import Navigation from '../navigation/Navigation';
+import { getTranslations } from 'next-intl/server';
+import Navigation from '@/components/navigation/Navigation';
 import styles from './Header.module.scss';
 
-function Header() {
+async function Header() {
+  const t = await getTranslations('Header');
+
   return (
     <header className={styles.header}>
       <Navigation />
-      <h1 className={styles.title}>⚡ PokeApp</h1>
-      <p className={styles.subtitle}>Search and explore Pokemon</p>
+      <h1 className={styles.title}>{t('title')}</h1>
+      <p className={styles.subtitle}>{t('subtitle')}</p>
     </header>
   );
 }

@@ -1,9 +1,12 @@
+import { getTranslations } from 'next-intl/server';
 import styles from './Footer.module.scss';
 
-function Footer() {
+async function Footer() {
+  const t = await getTranslations('Footer');
+
   return (
     <footer className={styles.footer}>
-      <p>Powered by PokeAPI</p>
+      <p>{t('poweredBy')}</p>
     </footer>
   );
 }
